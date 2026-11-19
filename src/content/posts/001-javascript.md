@@ -57,4 +57,4 @@ function greet(name) {
 
 ## 图片
 
-![Astro](https://docs.astro.build/assets/favicon.svg)
+![站点头像](/profile.svg)

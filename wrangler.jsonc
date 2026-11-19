@@ -1,0 +1,14 @@
+{
+  // Cloudflare Workers 部署配置。
+  // 适配器会在这份配置的基础上生成 dist/client/wrangler.json（含 assets.directory）。
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "zephyr-blog",
+  "compatibility_date": "2026-10-12",
+  "assets": {
+    // 没有这一项时 Workers 默认返回纯文本 404，dist/client/404.html 永远不会被用到。
+    "not_found_handling": "404-page"
+  },
+  "observability": {
+    "enabled": true
+  }
+}

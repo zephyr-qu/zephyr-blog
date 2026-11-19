@@ -37,6 +37,26 @@
   overflow: hidden;
 }
 
+/* 长 URL / 长标识符不顶出横向滚动条 */
+.post {
+  overflow-wrap: break-word;
+}
+
+.post code {
+  overflow-wrap: anywhere;
+}
+
+/* 窄屏下宽表格（列多或单元格内容长）改为横向滚动，
+   正常情况下 min-content 小于容器宽度，表格仍是满宽 100% */
+@media (max-width: 767px) {
+  .post table {
+    display: block;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
 .post th,
 .post td {
   padding: 0.5rem 1rem;
@@ -87,10 +107,31 @@
 }
 
 .post pre {
+  position: relative;
   padding: 1rem;
   border-radius: 0.75rem;
   border: 1px solid var(--border-color);
   overflow-x: auto;
+}
+
+/* 有语言标签的代码块留出上方空间（标签由 rehype-code-labels 在构建期生成） */
+.post pre:has(> .code-lang-label) {
+  padding-top: 2.25rem;
+}
+
+.code-lang-label {
+  position: absolute;
+  top: 0.625rem;
+  left: 1rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  opacity: 0.5;
+  pointer-events: none;
+  user-select: none;
+  line-height: 1;
 }
 
 .post pre > code {
@@ -120,20 +161,10 @@
   background-color: oklch(0.965 0.002 55) !important;
 }
 
-/* ── Post images (optimized via rehype-image plugin) ── */
-.post-figure {
-  margin: 1.5rem 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.post-figure figcaption {
-  font-size: 0.8125rem;
-  color: var(--text-secondary);
-  text-align: center;
-  font-style: italic;
+/* ── 正文图片：类名由 rehype-image 加，居中与间距在这里 ── */
+.post p > img {
+  display: block;
+  margin: 1.5rem auto;
 }
 
 .post-image {
@@ -147,8 +178,4 @@
 
 .post-image:hover {
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
-}
-
-.post-figure + .post-figure {
-  margin-top: 2rem;
 }

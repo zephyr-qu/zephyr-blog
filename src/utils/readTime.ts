@@ -1,17 +1,30 @@
 /**
- * 估算文章阅读时间
- * @param text 文章正文文本（不含 HTML 标签）
- * @param wordsPerMin 中文阅读速度（字/分钟），默认 200
- * @returns 阅读时间字符串，如 "5 min read"
+ * 估算文章阅读时间。
+ *
+ * 中文按字、英文按词分别计算：早先的实现把全文压掉空白后统一按 200 字/分钟算，
+ * 英文文章会被高估好几倍（1000 词的短文约 6000 字符，会显示 30 min read）。
  */
-export function getReadTime(text: string, wordsPerMin = 200): string {
-	// 去除 HTML 标签、Markdown 语法、空白字符
-	const clean = text
-		.replace(/<[^>]*>/g, "")
-		.replace(/[#*_~`[\]()>|:-]/g, "")
-		.replace(/\s+/g, "");
 
-	const chars = clean.length;
-	const minutes = Math.max(1, Math.round(chars / wordsPerMin));
-	return `${minutes} min read`;
+/** 中文/日文/韩文字符（CJK 统一表意文字 + 假名 + 谚文）。 */
+const CJK = /[\u3400-\u9fff\u3040-\u30ff\uac00-\ud7af]/g;
+
+/** 各自的阅读速度：中文按字/分钟，英文按词/分钟。 */
+const CJK_PER_MIN = 350;
+const WORDS_PER_MIN = 200;
+
+export function getReadTime(text: string): string {
+  // 去掉 HTML 标签与 Markdown 记号，但保留空白：英文要按词切分。
+  const plain = text.replace(/<[^>]*>/g, " ").replace(/[#*_~`[\]()>|]/g, " ");
+
+  const cjkCount = (plain.match(CJK) ?? []).length;
+  const wordCount = plain
+    .replace(CJK, " ")
+    .split(/\s+/)
+    .filter((word) => /[A-Za-z0-9]/.test(word)).length;
+
+  const minutes = Math.max(
+    1,
+    Math.round(cjkCount / CJK_PER_MIN + wordCount / WORDS_PER_MIN)
+  );
+  return `${minutes} min read`;
 }

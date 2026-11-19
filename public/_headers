@@ -1,0 +1,48 @@
+# Hashed framework assets: safe to cache forever.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Fonts and public images keep stable (unhashed) filenames, so they get a long
+# but finite TTL: a replacement is picked up within a month instead of never.
+# Without these rules /fonts/* falls back to revalidate-on-every-load, which
+# means re-fetching ~120KB of woff2 after a full page load.
+/fonts/*
+  Cache-Control: public, max-age=2592000
+
+/diagrams/*
+  Cache-Control: public, max-age=2592000
+
+/favicon.svg
+  Cache-Control: public, max-age=2592000
+
+/profile.svg
+  Cache-Control: public, max-age=2592000
+
+/opengraph-image.png
+  Cache-Control: public, max-age=2592000
+
+# HTML pages: short browser cache so ClientRouter navigation (and hover/viewport
+# prefetch) can be served from cache instead of waiting a full round-trip.
+# Trade-off: a freshly published post can take up to 60s to show up.
+/
+  Cache-Control: public, max-age=60
+
+/posts
+  Cache-Control: public, max-age=60
+
+/posts/*
+  Cache-Control: public, max-age=60
+
+/tags
+  Cache-Control: public, max-age=60
+
+/tags/*
+  Cache-Control: public, max-age=60
+
+# Security headers for every response. Kept in its own rule so it never
+# collides with the Cache-Control rules above: Cloudflare merges values of the
+# same header across matching rules, but different header names simply combine.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN

@@ -1,13 +1,9 @@
 ---
-import { getCollection } from "astro:content";
+import { getPublishedPosts } from "@/utils/posts";
+import { tagPath } from "@/utils/paths";
 import Layout from "@/layouts/Layout.astro";
 
-const posts = (await getCollection("posts")).filter(
-  (post) =>
-    post.data.isPublish &&
-    !post.data.isDraft &&
-    post.data.publishedAt <= new Date(),
-);
+const posts = await getPublishedPosts();
 
 const counts = new Map<string, number>();
 for (const post of posts) {
@@ -40,7 +36,7 @@ const tags = Array.from(counts, ([name, count]) => ({ name, count })).sort(
           {tags.map(({ name, count }) => (
             <li>
               <a
-                href={`/tags/${name}`}
+                href={tagPath(name)}
                 class="inline-flex flex-row items-center gap-2 rounded-md bg-surface-code px-2.5 py-1 text-xs text-text-secondary transition-colors hover:bg-surface hover:text-text-primary"
               >
                 {name}

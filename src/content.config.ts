@@ -7,6 +7,8 @@ const posts = defineCollection({
   schema: z.object({
     title: z.string(),
     publishedAt: z.date(),
+    /** 最后更新时间。不填则 sitemap 用 publishedAt。 */
+    updatedAt: z.date().optional(),
     description: z.string(),
     tags: z
       .array(z.string())

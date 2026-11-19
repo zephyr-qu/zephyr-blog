@@ -1,37 +1,20 @@
 ---
-import { getCollection } from "astro:content";
 import Layout from "@/layouts/Layout.astro";
 import PostListItem from "@/components/PostListItem.astro";
 import Pagination from "@/components/Pagination.astro";
+import {
+  getPublishedPosts,
+  countPostPages,
+  POSTS_PER_PAGE,
+} from "@/utils/posts";
 
-const PAGE_SIZE = 3;
-
-const allPosts = (await getCollection("posts"))
-  .filter((post) =>
-    post.data.isPublish &&
-    !post.data.isDraft &&
-    post.data.publishedAt <= new Date()
-  )
-  .sort((first, second) =>
-    second.data.publishedAt.getTime() - first.data.publishedAt.getTime()
-  );
-
+const allPosts = await getPublishedPosts();
 const regularPosts = allPosts.filter((post) => !post.data.isFeatured);
-const totalPages = Math.ceil(regularPosts.length / PAGE_SIZE);
+const totalPages = countPostPages(allPosts);
 
 export async function getStaticPaths() {
-  const PAGE_SIZE = 3;
-  const all = (await getCollection("posts"))
-    .filter((post) =>
-      post.data.isPublish &&
-      !post.data.isDraft &&
-      post.data.publishedAt <= new Date()
-    )
-    .sort((first, second) =>
-      second.data.publishedAt.getTime() - first.data.publishedAt.getTime()
-    );
-
-  const total = Math.ceil(all.filter((post) => !post.data.isFeatured).length / PAGE_SIZE);
+  const posts = await getPublishedPosts();
+  const total = countPostPages(posts);
 
   const paths = [];
   for (let page = 2; page <= total; page++) {
@@ -42,8 +25,8 @@ export async function getStaticPaths() {
 
 const { page } = Astro.params;
 const currentPage = Number(page);
-const start = (currentPage - 1) * PAGE_SIZE;
-const posts = regularPosts.slice(start, start + PAGE_SIZE);
+const start = (currentPage - 1) * POSTS_PER_PAGE;
+const posts = regularPosts.slice(start, start + POSTS_PER_PAGE);
 ---
 
 <Layout title={`Posts - Page ${currentPage}`}>
@@ -58,27 +41,3 @@ const posts = regularPosts.slice(start, start + PAGE_SIZE);
   </main>
 </Layout>
 
-<style>
-  @keyframes post-list-old {
-    from { opacity: 1; transform: translateY(0); }
-    to   { opacity: 0; transform: translateY(-24px); }
-  }
-
-  @keyframes post-list-new {
-    from { opacity: 0; transform: translateY(24px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-
-  ::view-transition-old(post-list) {
-    animation: 350ms cubic-bezier(0.22, 1, 0.36, 1) both post-list-old;
-  }
-
-  ::view-transition-new(post-list) {
-    animation: 350ms cubic-bezier(0.22, 1, 0.36, 1) both post-list-new;
-  }
-
-  ::view-transition-old(page-heading),
-  ::view-transition-new(page-heading) {
-    animation: 200ms ease both;
-  }
-</style>

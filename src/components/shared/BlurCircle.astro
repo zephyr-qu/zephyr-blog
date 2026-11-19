@@ -1,20 +1,19 @@
 ---
-import type { TailwindColor } from "@/utils/types/tailwind";
-import { MAP_COLOR_VARIANT_TO_BG } from "@/utils/mapVariants";
-
 type Props = {
   position: "bottom" | "top";
-  color: TailwindColor;
+  /** 背景色 Tailwind 类名，例如 "bg-orange-500"。 */
+  color: string;
 };
 
 const { position, color } = Astro.props;
 ---
 
 <div
-  class:list={{
-    [`fixed z-0 rounded-full ${MAP_COLOR_VARIANT_TO_BG[color]} opacity-60`]: true,
-    ["-left-32 -top-32 h-[400px] w-[400px] blur-[120px]"]: position === "top",
-    ["-right-32 -bottom-32 h-[400px] w-[400px] blur-[120px]"]: position === "bottom",
-  }}
+  class:list={[
+    "fixed z-0 rounded-full opacity-60",
+    color,
+    { "-left-32 -top-32 h-[400px] w-[400px] blur-[120px]": position === "top" },
+    { "-right-32 -bottom-32 h-[400px] w-[400px] blur-[120px]": position === "bottom" },
+  ]}
 >
 </div>

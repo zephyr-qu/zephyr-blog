@@ -42,3 +42,4 @@ Desktop.ini
 
 # macOS-specific files
 .DS_Store
+.local/agent-work/

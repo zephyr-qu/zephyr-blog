@@ -6,21 +6,24 @@ type Props = HTMLAttributes<"a"> & {
   isUnderline?: boolean;
 };
 
-const { label, isUnderline, ...props } = Astro.props;
+// href 等属性只能由 {...props} 输出一次：早先额外写了 href={props.href}，
+// 而 props 里也带着 href，于是每个 <a> 都渲染出两个 href 属性（无效 HTML）。
+const { label, isUnderline, class: className, ...props } = Astro.props;
 
 const isExternal = typeof props.href === "string" && props.href.startsWith("http");
 ---
 
 <a
-  href={props.href}
-  class:list={{
-    ["hover:text-text-primary cursor-pointer"]: true,
-    ["underline decoration-dashed underline-offset-8"]: isUnderline,
-  }}
   {...props}
-  rel={isExternal ? "noreferrer" : undefined}
+  class:list={[
+    {
+      "hover:text-text-primary cursor-pointer": true,
+      "underline decoration-dashed underline-offset-8": isUnderline,
+    },
+    className,
+  ]}
+  rel={isExternal ? "noopener noreferrer" : undefined}
   target={isExternal ? "_blank" : undefined}
 >
-  {label}
-  <span class="sr-only">{label} link</span>
+  {label}{isExternal && <span class="sr-only"> (opens in a new tab)</span>}
 </a>

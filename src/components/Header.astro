@@ -9,7 +9,7 @@ const pathname = removeTrailingSlash(Astro.url.pathname);
   class="z-40 flex w-full flex-col items-start gap-2 md:flex-row md:items-center md:justify-between"
 >
   <div class="flex w-full items-center justify-between gap-4 md:w-auto">
-    <a href={`mailto:${presentation.mail}`} class="hover:text-text-primary"
+    <a href={`mailto:${presentation.mail}`} class="inline-flex items-center py-1.5 hover:text-text-primary"
       >{presentation.mail}</a
     >
 
@@ -52,10 +52,11 @@ const pathname = removeTrailingSlash(Astro.url.pathname);
   </div>
 
   <nav role="navigation">
-    <ul role="list" class="flex flex-row gap-2">
+    <ul role="list" class="flex flex-row items-center gap-2">
       <li>
         <a
           href="/"
+          data-astro-prefetch
           class:list={{
             ["hover:text-text-primary"]: true,
             ["text-text-primary"]: pathname === "/",
@@ -65,7 +66,8 @@ const pathname = removeTrailingSlash(Astro.url.pathname);
       <li>/</li>
       <li>
         <a
-          href="/posts"
+          href="/posts/"
+          data-astro-prefetch
           class:list={{
             ["hover:text-text-primary"]: true,
             ["text-text-primary"]: pathname === "/posts",
@@ -75,7 +77,8 @@ const pathname = removeTrailingSlash(Astro.url.pathname);
       <li>/</li>
       <li>
         <a
-          href="/tags"
+          href="/tags/"
+          data-astro-prefetch
           class:list={{
             ["hover:text-text-primary"]: true,
             ["text-text-primary"]: pathname === "/tags" || pathname.startsWith("/tags/"),
@@ -85,3 +88,13 @@ const pathname = removeTrailingSlash(Astro.url.pathname);
     </ul>
   </nav>
 </header>
+
+<style>
+  /* 移动端导航是纯文字链接，点击高度只有 ~21px。
+     加纵向 padding 把命中区撑到 ~33px，视觉不变。 */
+  nav a {
+    display: inline-flex;
+    align-items: center;
+    padding-block: 0.375rem;
+  }
+</style>

@@ -1,0 +1,107 @@
+<dialog id="lightbox" class="lightbox" aria-label="Image preview">
+  <button class="lightbox-close" id="lightbox-close" aria-label="Close image">
+    <svg
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <line x1="18" y1="6" x2="6" y2="18" />
+      <line x1="6" y1="6" x2="18" y2="18" />
+    </svg>
+  </button>
+  <img class="lightbox-img" id="lightbox-img" alt="" />
+</dialog>
+
+<script>
+  // 用原生 <dialog>：Esc 关闭、背景遮罩、焦点回收都由浏览器提供，
+  // 不再需要手写 overlay / keydown / body overflow / z-index。
+  (function () {
+    var win = window as Window & { __lightboxReady?: boolean };
+    if (win.__lightboxReady) return;
+    win.__lightboxReady = true;
+
+    function dialog() {
+      return document.getElementById('lightbox') as HTMLDialogElement | null;
+    }
+
+    function openLightbox(src: string) {
+      var dlg = dialog();
+      var img = document.getElementById('lightbox-img') as HTMLImageElement | null;
+      if (!dlg || !img || typeof dlg.showModal !== 'function') return;
+      img.src = src;
+      if (!dlg.open) dlg.showModal();
+    }
+
+    function bindImages() {
+      document.querySelectorAll<HTMLImageElement>('.post img').forEach(function (img) {
+        if (img.dataset.lbBound) return;
+        img.dataset.lbBound = 'true';
+        img.addEventListener('click', function () {
+          openLightbox(img.src);
+        });
+      });
+    }
+
+    // 点背景（target 就是 dialog 本身）或关闭按钮时关闭。
+    document.addEventListener('click', function (e) {
+      var target = e.target;
+      if (!target || !(target instanceof Element)) return;
+      var dlg = dialog();
+      if (!dlg || !dlg.open) return;
+      if (target === dlg || target.closest('.lightbox-close')) dlg.close();
+    });
+
+    bindImages();
+    document.addEventListener('astro:page-load', bindImages);
+  })();
+</script>
+
+<style>
+  .lightbox {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: #fff;
+    max-width: 100vw;
+    max-height: 100vh;
+  }
+  .lightbox::backdrop {
+    background: rgba(0, 0, 0, 0.85);
+  }
+  .lightbox[open] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .lightbox-img {
+    max-width: 92vw;
+    max-height: 88vh;
+    object-fit: contain;
+    border-radius: 0.5rem;
+    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5);
+  }
+  .lightbox-close {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    background: none;
+    border: none;
+    color: #fff;
+    cursor: pointer;
+    opacity: 0.7;
+    padding: 0.5rem;
+    transition: opacity 0.2s;
+  }
+  .lightbox-close:hover {
+    opacity: 1;
+  }
+  /* 模态打开时锁住页面滚动（原来靠 JS 改 body.style.overflow） */
+  html:has(dialog.lightbox[open]) {
+    overflow: hidden;
+  }
+</style>

@@ -17,3 +17,49 @@
     <polyline points="6,12 12,6 18,12" />
   </svg>
 </button>
+
+<script>
+  // 行为放在组件里，Layout 只负责组装。
+  // ClientRouter 每次导航都会重新执行这段脚本、但 document 一直存活：
+  // 监听只注册一次，元素引用每次现查（导航后按钮是新节点）。
+  (function () {
+    var win = window as Window & { __backToTopReady?: boolean };
+    if (win.__backToTopReady) return;
+    win.__backToTopReady = true;
+
+    var backBtn: HTMLElement | null = null;
+    var ticking = false;
+
+    function currentBtn() {
+      if (!backBtn || !backBtn.isConnected) {
+        backBtn = document.getElementById('back-to-top');
+      }
+      return backBtn;
+    }
+
+    document.addEventListener(
+      'scroll',
+      function () {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(function () {
+          var btn = currentBtn();
+          if (btn) {
+            var shouldShow = window.scrollY > 300;
+            btn.style.opacity = shouldShow ? '1' : '0';
+            btn.style.pointerEvents = shouldShow ? 'auto' : 'none';
+          }
+          ticking = false;
+        });
+      },
+      { passive: true }
+    );
+
+    document.addEventListener('click', function (e) {
+      var target = e.target;
+      if (!target || !(target instanceof Element)) return;
+      if (!target.closest('#back-to-top')) return;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  })();
+</script>

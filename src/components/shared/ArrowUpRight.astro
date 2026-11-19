@@ -1,0 +1,32 @@
+---
+/**
+ * 统一的「外链/详情」箭头（18×18）。
+ * 之前 PostCard / PostListItem / ProjectCard 各抄了一份同样的 path。
+ * 尺寸/颜色/hover 动画由调用方通过 class 传入。
+ */
+type Props = {
+  class?: string;
+};
+
+const { class: className } = Astro.props;
+---
+
+<svg
+  width="18"
+  height="18"
+  viewBox="0 0 18 18"
+  fill="none"
+  aria-hidden="true"
+  class={className}
+>
+  <path
+    d="M5.25 12.75L12.75 5.25"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"></path>
+  <path
+    d="M5.25 5.25H12.75V12.75"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"></path>
+</svg>

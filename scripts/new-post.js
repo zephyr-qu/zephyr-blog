@@ -15,7 +15,7 @@ function toKebabCase(str) {
 }
 
 function getNextNumber() {
-  const files = readdirSync(postsDir).filter(f => f.endsWith('.md'));
+  const files = readdirSync(postsDir).filter(f => f.endsWith('.md') || f.endsWith('.mdx'));
   const numbers = files.map(f => {
     const match = f.match(/^(\d+)/);
     return match ? parseInt(match[1], 10) : 0;
@@ -32,9 +32,11 @@ function getTodayDate() {
 }
 
 function createPost(title) {
-  const num = getNextNumber();
+  const rawNumber = getNextNumber();
+  // 至少两位；到 100 篇后自动用三位，避免 "100-x" 排到 "99-x" 前面。
+  const num = String(rawNumber).padStart(Math.max(2, String(rawNumber).length), '0');
   const slug = toKebabCase(title);
-  const filename = `${String(num).padStart(2, '0')}-${slug}.md`;
+  const filename = `${num}-${slug}.md`;
   const date = getTodayDate();
 
   const content = `---

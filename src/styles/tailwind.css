@@ -14,6 +14,10 @@
   --color-arrow: var(--arrow);
   --font-heading: var(--font-playfair), "Playfair Display", serif;
   --font-body: var(--font-open-sans), "Open Sans", sans-serif;
+  /* Tailwind v4: 覆盖 --font-sans 才会真正作用到 body（v4 的 preflight 走
+     --default-font-family → --font-sans）。之前的 fontFamily.sans 写在
+     tailwind.config.cjs 里，v4 不会自动加载 JS 配置，所以从未生效。 */
+  --font-sans: var(--font-open-sans), "Open Sans", sans-serif;
 }
 
 :root {
@@ -48,17 +52,83 @@
               box-shadow 0.5s ease !important;
 }
 
+/* ── View Transitions (ClientRouter) ── */
+@keyframes vt-fade-out {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+@keyframes vt-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* Root crossfade: old page leaves fast, new page lands right after */
+::view-transition-old(root) {
+  animation: 120ms ease-out both vt-fade-out;
+}
+
+::view-transition-new(root) {
+  animation: 200ms ease-out 40ms both vt-fade-in;
+}
+
+/* Page heading moves between layouts, so fade only — no slide */
+::view-transition-old(page-heading) {
+  animation: 120ms ease-out both vt-fade-out;
+}
+
+::view-transition-new(page-heading) {
+  animation: 160ms ease-out both vt-fade-in;
+}
+
+/* Post list: short direction cue */
+@keyframes post-list-old {
+  from { opacity: 1; transform: translateY(0); }
+  to   { opacity: 0; transform: translateY(-12px); }
+}
+
+@keyframes post-list-new {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+::view-transition-old(post-list) {
+  animation: 200ms cubic-bezier(0.22, 1, 0.36, 1) both post-list-old;
+}
+
+::view-transition-new(post-list) {
+  animation: 200ms cubic-bezier(0.22, 1, 0.36, 1) both post-list-new;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root),
+  ::view-transition-old(page-heading),
+  ::view-transition-new(page-heading),
+  ::view-transition-old(post-list),
+  ::view-transition-new(post-list) {
+    animation-duration: 1ms !important;
+  }
+}
+
 
 .toc-container {
   width: 12rem;
   position: fixed;
   top: 10rem;
+  /* 与正文左对齐再左移 208px。以前是 JS 读 main.getBoundingClientRect()
+     现算再写 inline left（每次 resize 量一次布局），现在纯 CSS 表达：
+     正文 max-w 872px 居中 + md 内边距 40px，208px 是侧栏间距。 */
+  left: max(8px, calc(50% - 604px));
   z-index: 10;
   display: none;
   padding-left: 0;
 }
-.toc-container.is-visible {
-  display: block;
+
+@media (min-width: 1024px) {
+  .toc-container {
+    display: block;
+  }
 }
 .toc-label {
   font-size: 0.6875rem;
@@ -155,7 +225,7 @@
 .toc-level-3 .toc-link:hover::after {
   left: 0;
 }
-.toc-drawer-overlay {
+.toc-overlay {
   position: fixed;
   inset: 0;
   z-index: 45;
@@ -167,60 +237,16 @@
   backdrop-filter: blur(2px);
   -webkit-backdrop-filter: blur(2px);
 }
-.toc-drawer-overlay.open {
+.toc-overlay.open {
   opacity: 1;
   pointer-events: auto;
 }
-.toc-drawer {
-  position: fixed;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  z-index: 50;
-  width: 280px;
-  max-width: 80vw;
-  background-color: var(--surface);
-  border-right: 1px solid var(--border-color);
-  box-shadow: 4px 0 30px rgba(0, 0, 0, 0.18);
-  transform: translateX(-100%);
-  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-.toc-drawer.open {
-  transform: translateX(0);
-}
-.toc-drawer-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  flex-direction: column;
-  gap: 0.5rem;
-  padding: 1.75rem 1.25rem 1rem;
-  border-bottom: 1px solid var(--border-color);
-  flex-shrink: 0;
-  position: relative;
-}
-.toc-drawer-accent {
-  width: 2rem;
-  height: 2px;
-  background: oklch(0.55 0.18 35);
-  border-radius: 1px;
-}
-.toc-drawer-title {
-  font-family: var(--font-playfair), 'Playfair Display', serif;
-  font-size: 1.125rem;
-  font-weight: 600;
-  color: var(--text-primary);
-  letter-spacing: -0.02em;
-  line-height: 1.3;
-}
-.toc-drawer-close {
+/* 抽屉关闭按钮：只在移动端（抽屉形态）出现 */
+.toc-close {
+  display: none;
   position: absolute;
   top: 1.25rem;
   right: 1.25rem;
-  display: flex;
   align-items: center;
   justify-content: center;
   width: 2rem;
@@ -232,149 +258,123 @@
   cursor: pointer;
   transition: all 0.2s ease;
 }
-.toc-drawer-close:hover {
+.toc-close:hover {
   background-color: var(--surface-secondary);
   color: var(--text-primary);
   border-color: var(--border-hover);
 }
-.toc-drawer-body {
-  padding: 0.75rem 0 1.5rem;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
-  flex: 1;
-}
-.toc-drawer-list,
-.toc-drawer-list li,
-.toc-drawer-item {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.toc-drawer-link {
-  display: block;
-  padding: 0.625rem 1.25rem;
-  font-size: 0.875rem;
-  color: var(--text-secondary);
-  text-decoration: none;
-  border-left: 2px solid transparent;
-  transition: all 0.2s ease;
-  line-height: 1.4;
-}
-.toc-drawer-link:hover {
-  color: var(--text-primary);
-  background-color: var(--surface-secondary);
-  border-left-color: var(--border-hover);
-}
-.toc-drawer-link.active {
-  color: var(--text-primary);
-  border-left-color: oklch(0.55 0.18 35);
-  background-color: var(--surface-secondary);
-}
-.toc-drawer-item.toc-level-3 .toc-drawer-link {
-  padding-left: 2.25rem;
-  font-size: 0.8125rem;
-}
 
-/* ── Scroll-activated top bar (mobile) ── */
-.toc-scroll-bar {
+/* ── Mobile：打开目录的浮动按钮（宽屏隐藏） ── */
+.toc-fab {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
+  bottom: 1.25rem;
+  left: 1.25rem;
   z-index: 30;
-  height: 36px;
-  transform: translateY(-100%);
-  opacity: 0;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-              opacity 0.35s ease;
-  pointer-events: none;
-  background: color-mix(in oklab, var(--surface), transparent 10%);
-  border-bottom: 1px solid var(--border-color);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-}
-.toc-scroll-bar.is-visible {
-  transform: translateY(0);
-  opacity: 1;
-  pointer-events: auto;
-}
-.toc-scroll-bar-inner {
   display: flex;
-  flex-direction: row;
   align-items: center;
-  gap: 0.5rem;
-  width: 100%;
-  height: 100%;
-  padding: 0 1rem;
-  background: none;
-  border: none;
-  cursor: pointer;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border-color);
+  background-color: var(--surface);
   color: var(--text-secondary);
-  font-family: inherit;
-  font-size: 0.75rem;
-  transition: color 0.2s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  user-select: none;
+  transition: color 0.2s ease, border-color 0.2s ease;
 }
-.toc-scroll-bar-inner:hover {
+.toc-fab:hover {
   color: var(--text-primary);
-}
-.toc-scroll-icon {
-  flex-shrink: 0;
-  opacity: 0.5;
-  transition: opacity 0.2s ease;
-}
-.toc-scroll-bar-inner:hover .toc-scroll-icon {
-  opacity: 0.8;
-}
-.toc-scroll-section {
-  flex: 1;
-  font-size: 0.75rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  text-align: left;
-  min-width: 0;
-  color: inherit;
-}
-.toc-scroll-hint {
-  flex-shrink: 0;
-  font-size: 0.75rem;
-  opacity: 0.4;
-  transition: transform 0.2s ease;
-}
-.toc-scroll-bar-inner:hover .toc-scroll-hint {
-  transform: translateX(2px);
+  border-color: var(--border-hover);
 }
 
 @media (min-width: 1024px) {
-  .toc-scroll-bar {
+  .toc-fab {
     display: none;
   }
 }
-.toc-drawer-footer {
-  padding: 0.75rem 1.25rem;
-  border-top: 1px solid var(--border-color);
-  flex-shrink: 0;
-}
-.toc-drawer-footer-text {
-  font-size: 0.6875rem;
-  color: var(--text-secondary);
-  opacity: 0.5;
-  font-family: var(--font-playfair), 'Playfair Display', serif;
-  letter-spacing: 0.05em;
-}
 
+/* ── Mobile：同一份目录就是左侧抽屉（桌面形态见上方 .toc-container） ── */
 @media (max-width: 1023px) {
   .toc-container {
-    display: none !important;
+    display: flex;
+    flex-direction: column;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 280px;
+    max-width: 80vw;
+    padding: 0;
+    z-index: 50;
+    background-color: var(--surface);
+    border-right: 1px solid var(--border-color);
+    box-shadow: 4px 0 30px rgba(0, 0, 0, 0.18);
+    transform: translateX(-100%);
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .toc-container.is-open {
+    transform: translateX(0);
+  }
+  .toc-container .toc-label {
+    margin: 0;
+    padding: 1.75rem 1.25rem 1rem;
+    border-bottom: 1px solid var(--border-color);
+    font-family: var(--font-playfair), 'Playfair Display', serif;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    text-transform: none;
+    color: var(--text-primary);
+    opacity: 1;
+  }
+  .toc-container .toc-list {
+    padding: 0.75rem 0 1.5rem;
+  }
+  /* 桌面是「刻度 + 悬浮文字」，抽屉里还原成可读可点的列表 */
+  .toc-container .toc-link {
+    height: auto;
+    min-height: 0;
+    padding: 0.625rem 1.25rem;
+    border-left: 2px solid transparent;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    text-indent: 0;
+    color: var(--text-secondary);
+    overflow: visible;
+    white-space: normal;
+    text-overflow: clip;
+    transition: all 0.2s ease;
+  }
+  .toc-container .toc-link::before,
+  .toc-container .toc-link::after {
+    content: none;
+    display: none;
+  }
+  .toc-container .toc-level-3 .toc-link {
+    padding-left: 2.25rem;
+    font-size: 0.8125rem;
+  }
+  .toc-container .toc-link:hover,
+  .toc-container .toc-link.active {
+    color: var(--text-primary);
+    background-color: var(--surface-secondary);
+    border-left-color: var(--border-hover);
+  }
+  .toc-container .toc-link.active {
+    border-left-color: oklch(0.55 0.18 35);
+  }
+  .toc-close {
+    display: flex;
   }
 }
 
-@media (min-width: 1024px) {
-  .toc-drawer-overlay,
-  .toc-drawer {
-    display: none !important;
+/* 抽屉打开时锁住页面滚动（移动端限定：宽屏回落成侧栏时不该锁） */
+@media (max-width: 1023px) {
+  html:has(.toc-container.is-open) {
+    overflow: hidden;
   }
 }

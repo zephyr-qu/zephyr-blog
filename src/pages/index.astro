@@ -1,5 +1,6 @@
 ---
-import { getCollection } from "astro:content";
+import { getPublishedPosts } from "@/utils/posts";
+import { getReadTime } from "@/utils/readTime";
 import { Image } from "astro:assets"
 
 import Layout from "@/layouts/Layout.astro";
@@ -7,20 +8,11 @@ import SocialLinks from "@/components/SocialLinks.astro";
 import PostCard from "@/components/PostCard.astro";
 import ProjectCard from "@/components/ProjectCard.astro";
 import Link from "@/components/shared/Link.astro";
-import convertAsteriskToStrongTag from "@/utils/convertAsteriskToStrongTag";
 
 import presentation from "@/data/presentation";
 import projects from "@/data/projects";
 
-const posts = (await getCollection("posts"))
-  .filter((post) =>
-    post.data.isPublish &&
-    !post.data.isDraft &&
-    post.data.publishedAt <= new Date()
-  )
-  .sort((first, second) =>
-    second.data.publishedAt.getTime() - first.data.publishedAt.getTime()
-  );
+const posts = await getPublishedPosts();
 
 ---
 
@@ -33,7 +25,7 @@ const posts = (await getCollection("posts"))
         presentation.profile && (
           <Image
             src={presentation.profile}
-            class="w-1/4 h-auto self-center profile-img"
+            class="h-auto w-32 self-center profile-img md:w-1/4"
             alt="Your Profile"
             width="200"
             height="243"
@@ -46,10 +38,13 @@ const posts = (await getCollection("posts"))
           {presentation.title}
         </h1>
 
-        <h2
-          class="w-auto max-w-[60ch] leading-6"
-          set:html={convertAsteriskToStrongTag(presentation.description)}
-        />
+        <h2 class="w-auto max-w-[60ch] leading-6">
+          NiHao! I'm a <em class="text-orange-500">Chinese full-stack developer</em> with over
+          <em class="text-orange-500">one year</em> of development experience. I work with
+          <em class="text-orange-500">Java and TypeScript</em>. Currently, I'm studying
+          <em class="text-orange-500">Flutter</em> and exploring
+          <em class="text-orange-500">Vibe Coding</em>.
+        </h2>
 
         <SocialLinks />
       </div>
@@ -58,7 +53,7 @@ const posts = (await getCollection("posts"))
 <article class="flex flex-col gap-8">
       <header class="flex w-full flex-row justify-between gap-2">
         <h3 class="font-heading text-lg text-text-primary">Latest posts</h3>
-        <Link href="/posts" label="See all posts" isUnderline target="_self" />
+        <Link href="/posts/" label="See all posts" isUnderline />
       </header>
       {posts.length === 0
         ? <p>Soon, stay connected 👀...</p>
@@ -69,6 +64,7 @@ const posts = (await getCollection("posts"))
               title={post.data.title}
               description={post.data.description}
               slug={post.id}
+              readTime={getReadTime(post.body ?? "")}
             />
           ))}
         </section>

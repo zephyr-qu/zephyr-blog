@@ -3,7 +3,7 @@ import Link from "./shared/Link.astro";
 import presentation from "@/data/presentation";
 ---
 
-<ul role="list" class="flex flex-row gap-2">
+<ul role="list" class="flex flex-row items-center gap-1.5">
   {
     presentation.socials.map((social, index) => (
       <>
@@ -27,3 +27,15 @@ import presentation from "@/data/presentation";
       </a>
     </li>
 </ul>
+
+<style>
+  /* 社交链接同理：撑开命中区（:global 是因为其中两个 <a> 来自 Link 组件，
+     拿不到本组件的 scoped 属性） */
+  ul :global(a) {
+    display: inline-flex;
+    align-items: center;
+    /* 纵向：21px 文字撑到 33px 高；横向：单字母 “X” 只有 8px 宽，
+       加 8px 左右内边距才够 24px 的可点宽度 */
+    padding: 0.375rem 0.5rem;
+  }
+</style>
