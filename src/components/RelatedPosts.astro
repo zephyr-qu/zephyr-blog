@@ -24,7 +24,9 @@ const { posts } = Astro.props;
             <h3 class="font-heading text-text-primary">{post.data.title}</h3>
             <p class="text-sm text-text-secondary line-clamp-2">{post.data.description}</p>
             <div class="flex flex-row gap-2 text-xs text-text-secondary">
-              <time>{formatDate(post.data.publishedAt)}</time>
+              <time datetime={post.data.publishedAt.toISOString()}
+                >{formatDate(post.data.publishedAt)}</time
+              >
               <span aria-hidden="true">·</span>
               <span>{getReadTime(post.body ?? "")}</span>
             </div>

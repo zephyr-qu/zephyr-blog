@@ -47,7 +47,9 @@ const { post, featured } = Astro.props;
           <span class="rounded-md bg-amber-500/10 px-2 py-0.5 text-xs text-amber-500">置顶</span>
         )
       }
-      <time class="whitespace-nowrap text-sm">{formatDate(post.data.publishedAt)}</time>
+      <time class="whitespace-nowrap text-sm" datetime={post.data.publishedAt.toISOString()}
+        >{formatDate(post.data.publishedAt)}</time
+      >
       <span aria-hidden="true" class="text-xs text-text-secondary">·</span>
       <span class="whitespace-nowrap text-xs text-text-secondary">{getReadTime(post.body ?? "")}</span>
       <ArrowUpRight class="ml-auto shrink-0 text-arrow transition-all duration-300 group-hover:translate-x-1" />

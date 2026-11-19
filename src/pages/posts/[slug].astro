@@ -69,7 +69,9 @@ const relatedPosts = allPosts
       </h1>
 
       <div class="flex flex-row flex-wrap items-center gap-2 text-sm text-text-secondary">
-        <time>{formatDate(post.data.publishedAt)}</time>
+        <time datetime={post.data.publishedAt.toISOString()}
+          >{formatDate(post.data.publishedAt)}</time
+        >
         <span aria-hidden="true">·</span>
         <span>{getReadTime(post.body ?? "")}</span>
         {

@@ -44,6 +44,7 @@ title: "${title}"
 publishedAt: ${date}
 description: "${title} 的描述"
 tags: []
+lang: "zh-CN"
 isPublish: false
 isDraft: true
 ---

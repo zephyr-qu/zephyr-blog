@@ -5,6 +5,12 @@ import { glob } from 'astro/loaders';
 const posts = defineCollection({
   loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/posts" }),
   schema: z.object({
+    /**
+     * 自定义路由 id。glob loader 用它覆盖文件名推导的 id（如
+     * 01-untitled.md + slug: "untitled" 落在 /posts/untitled/）。
+     * 必须显式声明：schema 里不写这一项时 zod 会静默剥掉，而路由仍然依赖它。
+     */
+    slug: z.string().optional(),
     title: z.string(),
     publishedAt: z.date(),
     /** 最后更新时间。不填则 sitemap 用 publishedAt。 */
