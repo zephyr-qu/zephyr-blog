@@ -1,0 +1,17 @@
+# 构建产物与依赖
+dist/
+node_modules/
+.astro/
+.wrangler/
+
+# 包管理器产物
+# pnpm 会重写这两份文件（引号风格由 pnpm 决定），交给 pnpm 维护
+pnpm-lock.yaml
+pnpm-workspace.yaml
+
+# 静态资源：字体是二进制，SVG/PNG 由设计工具产出
+public/
+
+# 本地工作区
+.local/
+.pi/

@@ -32,13 +32,13 @@
 
     function currentBtn() {
       if (!backBtn || !backBtn.isConnected) {
-        backBtn = document.getElementById('back-to-top');
+        backBtn = document.getElementById("back-to-top");
       }
       return backBtn;
     }
 
     document.addEventListener(
-      'scroll',
+      "scroll",
       function () {
         if (ticking) return;
         ticking = true;
@@ -46,20 +46,20 @@
           var btn = currentBtn();
           if (btn) {
             var shouldShow = window.scrollY > 300;
-            btn.style.opacity = shouldShow ? '1' : '0';
-            btn.style.pointerEvents = shouldShow ? 'auto' : 'none';
+            btn.style.opacity = shouldShow ? "1" : "0";
+            btn.style.pointerEvents = shouldShow ? "auto" : "none";
           }
           ticking = false;
         });
       },
-      { passive: true }
+      { passive: true },
     );
 
-    document.addEventListener('click', function (e) {
+    document.addEventListener("click", function (e) {
       var target = e.target;
       if (!target || !(target instanceof Element)) return;
-      if (!target.closest('#back-to-top')) return;
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (!target.closest("#back-to-top")) return;
+      window.scrollTo({ top: 0, behavior: "smooth" });
     });
   })();
 </script>

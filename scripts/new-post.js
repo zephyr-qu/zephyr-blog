@@ -1,22 +1,24 @@
 #!/usr/bin/env node
 
-import { readdirSync, writeFileSync } from 'fs';
-import { join } from 'path';
-import { fileURLToPath } from 'url';
+import { readdirSync, writeFileSync } from "fs";
+import { join } from "path";
+import { fileURLToPath } from "url";
 
-const __dirname = fileURLToPath(new URL('.', import.meta.url));
-const postsDir = join(__dirname, '..', 'src', 'content', 'posts');
+const __dirname = fileURLToPath(new URL(".", import.meta.url));
+const postsDir = join(__dirname, "..", "src", "content", "posts");
 
 function toKebabCase(str) {
   return str
     .toLowerCase()
-    .replace(/[^a-z0-9\u4e00-\u9fa5]+/g, '-')
-    .replace(/^-|-$/g, '');
+    .replace(/[^a-z0-9\u4e00-\u9fa5]+/g, "-")
+    .replace(/^-|-$/g, "");
 }
 
 function getNextNumber() {
-  const files = readdirSync(postsDir).filter(f => f.endsWith('.md') || f.endsWith('.mdx'));
-  const numbers = files.map(f => {
+  const files = readdirSync(postsDir).filter(
+    (f) => f.endsWith(".md") || f.endsWith(".mdx"),
+  );
+  const numbers = files.map((f) => {
     const match = f.match(/^(\d+)/);
     return match ? parseInt(match[1], 10) : 0;
   });
@@ -26,15 +28,18 @@ function getNextNumber() {
 function getTodayDate() {
   const now = new Date();
   const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  const day = String(now.getDate()).padStart(2, '0');
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
 }
 
 function createPost(title) {
   const rawNumber = getNextNumber();
   // 至少两位；到 100 篇后自动用三位，避免 "100-x" 排到 "99-x" 前面。
-  const num = String(rawNumber).padStart(Math.max(2, String(rawNumber).length), '0');
+  const num = String(rawNumber).padStart(
+    Math.max(2, String(rawNumber).length),
+    "0",
+  );
   const slug = toKebabCase(title);
   const filename = `${num}-${slug}.md`;
   const date = getTodayDate();
@@ -55,7 +60,7 @@ isDraft: true
 `;
 
   const filepath = join(postsDir, filename);
-  writeFileSync(filepath, content, 'utf-8');
+  writeFileSync(filepath, content, "utf-8");
   console.log(`✓ 文章已创建: src/content/posts/${filename}`);
 }
 

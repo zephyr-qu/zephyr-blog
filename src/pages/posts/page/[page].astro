@@ -31,13 +31,22 @@ const posts = regularPosts.slice(start, start + POSTS_PER_PAGE);
 
 <Layout title={`Posts - Page ${currentPage}`}>
   <main class="flex flex-col gap-20">
-    <h1 class="font-heading text-2xl text-text-primary" style="view-transition-name: page-heading">Posts</h1>
+    <h1
+      class="font-heading text-2xl text-text-primary"
+      style="view-transition-name: page-heading"
+    >
+      Posts
+    </h1>
 
-    <article class="flex flex-col gap-4" style="view-transition-name: post-list">
-      {posts.map((post) => <PostListItem {post} />)}
+    <article
+      class="flex flex-col gap-4"
+      style="view-transition-name: post-list"
+    >
+      {posts.map((post) => (
+        <PostListItem {post} />
+      ))}
     </article>
 
     <Pagination currentPage={currentPage} totalPages={totalPages} />
   </main>
 </Layout>
-

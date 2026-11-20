@@ -13,7 +13,9 @@ const { position, color } = Astro.props;
     "fixed z-0 rounded-full opacity-60",
     color,
     { "-left-32 -top-32 h-[400px] w-[400px] blur-[120px]": position === "top" },
-    { "-right-32 -bottom-32 h-[400px] w-[400px] blur-[120px]": position === "bottom" },
+    {
+      "-right-32 -bottom-32 h-[400px] w-[400px] blur-[120px]":
+        position === "bottom",
+    },
   ]}
->
-</div>
+></div>

@@ -1,7 +1,7 @@
 ---
 import { getPublishedPosts } from "@/utils/posts";
 import { getReadTime } from "@/utils/readTime";
-import { Image } from "astro:assets"
+import { Image } from "astro:assets";
 
 import Layout from "@/layouts/Layout.astro";
 import SocialLinks from "@/components/SocialLinks.astro";
@@ -13,25 +13,20 @@ import presentation from "@/data/presentation";
 import projects from "@/data/projects";
 
 const posts = await getPublishedPosts();
-
 ---
 
 <Layout>
   <main class="flex flex-col gap-20">
-    <article
-      class="flex flex-col gap-8 md:flex-row-reverse md:justify-end md:gap-12"
-    >
-      {
-        presentation.profile && (
-          <Image
-            src={presentation.profile}
-            class="h-auto w-32 self-center profile-img md:w-1/4"
-            alt="Portrait of Zephyr"
-            width="200"
-            height="243"
-          />
-        )
-      }
+    <article class="flex flex-col gap-8 md:flex-row-reverse md:justify-end md:gap-12">
+      {presentation.profile && (
+        <Image
+          src={presentation.profile}
+          class="h-auto w-32 self-center profile-img md:w-1/4"
+          alt="Portrait of Zephyr"
+          width="200"
+          height="243"
+        />
+      )}
 
       <div class="flex flex-col gap-8">
         <h1 class="font-heading text-3xl text-text-primary">
@@ -39,9 +34,13 @@ const posts = await getPublishedPosts();
         </h1>
 
         <h2 class="w-auto max-w-[60ch] leading-6">
-          NiHao! I'm a <em class="text-orange-500">Chinese full-stack developer</em> with over
-          <em class="text-orange-500">one year</em> of development experience. I work with
-          <em class="text-orange-500">Java and TypeScript</em>. Currently, I'm studying
+          NiHao! I'm a{" "}
+          <em class="text-orange-500">Chinese full-stack developer</em> with
+          over
+          <em class="text-orange-500">one year</em> of development experience. I
+          work with
+          <em class="text-orange-500">Java and TypeScript</em>. Currently, I'm
+          studying
           <em class="text-orange-500">Flutter</em> and exploring
           <em class="text-orange-500">Vibe Coding</em>.
         </h2>
@@ -50,14 +49,15 @@ const posts = await getPublishedPosts();
       </div>
     </article>
 
-<article class="flex flex-col gap-8">
+    <article class="flex flex-col gap-8">
       <header class="flex w-full flex-row justify-between gap-2">
         <h3 class="font-heading text-lg text-text-primary">Latest posts</h3>
         <Link href="/posts/" label="See all posts" isUnderline />
       </header>
-      {posts.length === 0
-        ? <p>Soon, stay connected 👀...</p>
-        : <section class="grid min-w-0 gap-4 md:grid-cols-2">
+      {posts.length === 0 ? (
+        <p>Soon, stay connected 👀...</p>
+      ) : (
+        <section class="grid min-w-0 gap-4 md:grid-cols-2">
           {posts.slice(0, 2).map((post) => (
             <PostCard
               publishedAt={post.data.publishedAt}
@@ -68,7 +68,7 @@ const posts = await getPublishedPosts();
             />
           ))}
         </section>
-      }
+      )}
     </article>
 
     <article class="flex flex-col gap-8">
@@ -80,10 +80,8 @@ const posts = await getPublishedPosts();
       {projects.length === 0 && <p>Oops, I must work^^^^^</p>}
 
       <section class="flex flex-col gap-4">
-        {
-          projects.length !== 0 &&
-            projects.map((project) => <ProjectCard {...project} />)
-        }
+        {projects.length !== 0 &&
+          projects.map((project) => <ProjectCard {...project} />)}
       </section>
     </article>
 
@@ -92,10 +90,9 @@ const posts = await getPublishedPosts();
         <h3 class="font-heading text-lg text-text-primary">Get in touch</h3>
       </header>
       <p>
-        Email me at <Link
-          href={`mailto:${presentation.mail}`}
-          label={presentation.mail}
-        /> or follow me via my social links.
+        Email me at{" "}
+        <Link href={`mailto:${presentation.mail}`} label={presentation.mail} />{" "}
+        or follow me via my social links.
       </p>
 
       <SocialLinks />

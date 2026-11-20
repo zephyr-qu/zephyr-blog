@@ -37,10 +37,11 @@ function addLabel(pre: Element) {
   // Shiki 还没跑时语言写在 <code class="language-js"> 上。
   if (!lang) {
     const code = pre.children.find(
-      (child): child is Element => child.type === "element" && child.tagName === "code"
+      (child): child is Element =>
+        child.type === "element" && child.tagName === "code",
     );
     const match = classList(code?.properties?.className).find((name) =>
-      name.startsWith("language-")
+      name.startsWith("language-"),
     );
     if (match) lang = match.slice("language-".length);
   }
@@ -48,7 +49,9 @@ function addLabel(pre: Element) {
   if (!lang) return;
 
   const alreadyLabelled = pre.children.some(
-    (child) => child.type === "element" && classList(child.properties?.className).includes("code-lang-label")
+    (child) =>
+      child.type === "element" &&
+      classList(child.properties?.className).includes("code-lang-label"),
   );
   if (alreadyLabelled) return;
 

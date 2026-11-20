@@ -1,14 +1,14 @@
-import robotsTxt from 'astro-robots-txt'
-import cloudflare from '@astrojs/cloudflare'
-import { defineConfig } from 'astro/config'
-import { SITE_URL } from './src/data/config'
-import { unified } from '@astrojs/markdown-remark'
-import rehypeSlug from 'rehype-slug'
-import { rehypeImageOptimize } from './src/utils/rehype-image'
-import { rehypeCodeLabels } from './src/utils/rehype-code-labels'
-import mdx from '@astrojs/mdx'
+import robotsTxt from "astro-robots-txt";
+import cloudflare from "@astrojs/cloudflare";
+import { defineConfig } from "astro/config";
+import { SITE_URL } from "./src/data/config";
+import { unified } from "@astrojs/markdown-remark";
+import rehypeSlug from "rehype-slug";
+import { rehypeImageOptimize } from "./src/utils/rehype-image";
+import { rehypeCodeLabels } from "./src/utils/rehype-code-labels";
+import mdx from "@astrojs/mdx";
 
-import tailwindcss from '@tailwindcss/vite'
+import tailwindcss from "@tailwindcss/vite";
 
 // https://astro.build/config
 export default defineConfig({
@@ -41,12 +41,12 @@ export default defineConfig({
       rehypePlugins: [rehypeSlug, rehypeImageOptimize, rehypeCodeLabels],
     }),
     syntaxHighlight: {
-      type: 'shiki',
+      type: "shiki",
     },
     shikiConfig: {
       themes: {
-        dark: 'nord',
-        light: 'github-light',
+        dark: "nord",
+        light: "github-light",
       },
       wrap: false,
     },
@@ -55,4 +55,4 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
   },
-})
+});

@@ -17,12 +17,24 @@ export type Props = HeadTags;
 const headTags = Astro.props;
 ---
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang={headTags.lang ?? "en"}>
   <head>
     <SEOTags {...headTags} />
-    <link rel="preload" href="/fonts/open-sans-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/playfair-display-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link
+      rel="preload"
+      href="/fonts/open-sans-latin-400.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/playfair-display-latin-400.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <ClientRouter />
     <script is:inline>
       (function () {
@@ -30,7 +42,8 @@ const headTags = Astro.props;
           var theme = localStorage.getItem("theme");
           if (
             theme === "light" ||
-            (!theme && window.matchMedia("(prefers-color-scheme: light)").matches)
+            (!theme &&
+              window.matchMedia("(prefers-color-scheme: light)").matches)
           ) {
             document.documentElement.classList.add("light");
           } else {
@@ -60,9 +73,7 @@ const headTags = Astro.props;
       })();
     </script>
   </head>
-  <body
-    class="mx-auto flex min-h-dvh max-w-[872px] flex-col gap-9 bg-surface px-5 py-8 md:px-10 text-sm text-text-secondary md:gap-20 md:py-16"
-  >
+  <body class="mx-auto flex min-h-dvh max-w-[872px] flex-col gap-9 bg-surface px-5 py-8 md:px-10 text-sm text-text-secondary md:gap-20 md:py-16">
     <Header />
     <BlurCircle position="top" color={theme.blur.top} />
     <BlurCircle position="bottom" color={theme.blur.bottom} />
@@ -81,33 +92,43 @@ const headTags = Astro.props;
         win.__layoutScriptReady = true;
 
         /* ── Theme toggle ── */
-        document.addEventListener('click', function (e) {
+        document.addEventListener("click", function (e) {
           var target = e.target;
           if (!target || !(target instanceof Element)) return;
-          var toggle = target.closest('#theme-toggle');
+          var toggle = target.closest("#theme-toggle");
           if (!toggle) return;
 
           var rect = toggle.getBoundingClientRect();
           var size = Math.max(rect.width, rect.height) * 2;
           var x = e.clientX - rect.left;
           var y = e.clientY - rect.top;
-          var ripple = document.createElement('span');
+          var ripple = document.createElement("span");
           ripple.style.cssText =
-            'position:absolute;width:' + size + 'px;height:' + size + 'px;left:' + (x - size / 2) + 'px;top:' + (y - size / 2) + 'px;border-radius:50%;background:currentColor;pointer-events:none;z-index:-1';
+            "position:absolute;width:" +
+            size +
+            "px;height:" +
+            size +
+            "px;left:" +
+            (x - size / 2) +
+            "px;top:" +
+            (y - size / 2) +
+            "px;border-radius:50%;background:currentColor;pointer-events:none;z-index:-1";
           toggle.appendChild(ripple);
           ripple.animate(
             [
-              { transform: 'scale(0)', opacity: '0.3' },
-              { transform: 'scale(1.5)', opacity: '0' },
+              { transform: "scale(0)", opacity: "0.3" },
+              { transform: "scale(1.5)", opacity: "0" },
             ],
-            { duration: 500, easing: 'ease-out', fill: 'forwards' }
-          ).onfinish = function () { ripple.remove(); };
+            { duration: 500, easing: "ease-out", fill: "forwards" },
+          ).onfinish = function () {
+            ripple.remove();
+          };
 
-          document.documentElement.classList.add('theme-transitioning');
-          var isLight = document.documentElement.classList.toggle('light');
-          localStorage.setItem('theme', isLight ? 'light' : 'dark');
+          document.documentElement.classList.add("theme-transitioning");
+          var isLight = document.documentElement.classList.toggle("light");
+          localStorage.setItem("theme", isLight ? "light" : "dark");
           setTimeout(function () {
-            document.documentElement.classList.remove('theme-transitioning');
+            document.documentElement.classList.remove("theme-transitioning");
           }, 500);
         });
       })();

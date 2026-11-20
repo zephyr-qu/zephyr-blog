@@ -26,38 +26,42 @@
     win.__lightboxReady = true;
 
     function dialog() {
-      return document.getElementById('lightbox') as HTMLDialogElement | null;
+      return document.getElementById("lightbox") as HTMLDialogElement | null;
     }
 
     function openLightbox(src: string) {
       var dlg = dialog();
-      var img = document.getElementById('lightbox-img') as HTMLImageElement | null;
-      if (!dlg || !img || typeof dlg.showModal !== 'function') return;
+      var img = document.getElementById(
+        "lightbox-img",
+      ) as HTMLImageElement | null;
+      if (!dlg || !img || typeof dlg.showModal !== "function") return;
       img.src = src;
       if (!dlg.open) dlg.showModal();
     }
 
     function bindImages() {
-      document.querySelectorAll<HTMLImageElement>('.post img').forEach(function (img) {
-        if (img.dataset.lbBound) return;
-        img.dataset.lbBound = 'true';
-        img.addEventListener('click', function () {
-          openLightbox(img.src);
+      document
+        .querySelectorAll<HTMLImageElement>(".post img")
+        .forEach(function (img) {
+          if (img.dataset.lbBound) return;
+          img.dataset.lbBound = "true";
+          img.addEventListener("click", function () {
+            openLightbox(img.src);
+          });
         });
-      });
     }
 
     // 点背景（target 就是 dialog 本身）或关闭按钮时关闭。
-    document.addEventListener('click', function (e) {
+    document.addEventListener("click", function (e) {
       var target = e.target;
       if (!target || !(target instanceof Element)) return;
       var dlg = dialog();
       if (!dlg || !dlg.open) return;
-      if (target === dlg || target.closest('.lightbox-close')) dlg.close();
+      if (target === dlg || target.closest(".lightbox-close")) dlg.close();
     });
 
     bindImages();
-    document.addEventListener('astro:page-load', bindImages);
+    document.addEventListener("astro:page-load", bindImages);
   })();
 </script>
 

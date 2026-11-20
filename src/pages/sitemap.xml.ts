@@ -31,7 +31,9 @@ export async function GET() {
   const latestDate =
     posts.length > 0
       ? posts
-          .map((post) => (post.data.updatedAt ?? post.data.publishedAt).getTime())
+          .map((post) =>
+            (post.data.updatedAt ?? post.data.publishedAt).getTime(),
+          )
           .reduce((a, b) => Math.max(a, b))
       : Date.now();
   const latest = new Date(latestDate).toISOString();
@@ -61,7 +63,7 @@ export async function GET() {
 ${entries
   .map(
     (entry) =>
-      `  <url><loc>${escapeXml(entry.loc)}</loc><lastmod>${entry.lastmod}</lastmod></url>`
+      `  <url><loc>${escapeXml(entry.loc)}</loc><lastmod>${entry.lastmod}</lastmod></url>`,
   )
   .join("\n")}
 </urlset>`;

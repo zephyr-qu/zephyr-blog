@@ -24,13 +24,11 @@ const allPosts = (await getPublishedPosts()).filter((post) =>
 
 <Layout title={`Posts tagged "${tag}"`}>
   <main class="flex flex-col gap-8">
-
     <h1 class="font-heading text-2xl text-text-primary">
       Posts tagged{" "}
-      <span
-        class="rounded-md bg-surface-code px-2 py-0.5 text-base font-normal text-text-secondary"
-        >{tag}</span
-      >
+      <span class="rounded-md bg-surface-code px-2 py-0.5 text-base font-normal text-text-secondary">
+        {tag}
+      </span>
     </h1>
 
     {allPosts.length === 0 ? (

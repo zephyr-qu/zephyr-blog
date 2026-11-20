@@ -10,7 +10,8 @@ type Props = HTMLAttributes<"a"> & {
 // 而 props 里也带着 href，于是每个 <a> 都渲染出两个 href 属性（无效 HTML）。
 const { label, isUnderline, class: className, ...props } = Astro.props;
 
-const isExternal = typeof props.href === "string" && props.href.startsWith("http");
+const isExternal =
+  typeof props.href === "string" && props.href.startsWith("http");
 ---
 
 <a
@@ -25,5 +26,6 @@ const isExternal = typeof props.href === "string" && props.href.startsWith("http
   rel={isExternal ? "noopener noreferrer" : undefined}
   target={isExternal ? "_blank" : undefined}
 >
-  {label}{isExternal && <span class="sr-only"> (opens in a new tab)</span>}
+  {label}
+  {isExternal && <span class="sr-only"> (opens in a new tab)</span>}
 </a>

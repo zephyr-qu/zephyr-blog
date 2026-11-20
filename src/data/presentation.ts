@@ -1,14 +1,14 @@
 type Social = {
-  label: string
-  link: string
-}
+  label: string;
+  link: string;
+};
 
 type Presentation = {
-  mail: string
-  title: string
-  socials: Social[]
-  profile?: string
-}
+  mail: string;
+  title: string;
+  socials: Social[];
+  profile?: string;
+};
 
 const presentation: Presentation = {
   mail: "zephyr.qu.dev@gmail.com",
@@ -24,6 +24,6 @@ const presentation: Presentation = {
       link: "https://github.com/zephyr-qu",
     },
   ],
-}
+};
 
-export default presentation
+export default presentation;

@@ -19,20 +19,18 @@ const { title, publishedAt, description, slug, readTime } = Astro.props;
   href={postPath(slug)}
   data-astro-prefetch
 >
-  <div
-    class="flex w-full flex-col justify-between gap-2 md:flex-row md:items-center"
-  >
+  <div class="flex w-full flex-col justify-between gap-2 md:flex-row md:items-center">
     <p class="font-heading text-text-primary">{title}</p>
     <div class="flex w-full flex-row items-center justify-between gap-4 md:w-auto md:justify-end">
       <p>{formatDate(publishedAt)}</p>
-      <span aria-hidden="true" class="text-xs">·</span>
+      <span aria-hidden="true" class="text-xs">
+        ·
+      </span>
       <span class="whitespace-nowrap text-xs">{readTime}</span>
 
       <ArrowUpRight class="shrink-0 text-arrow transition-all duration-300 group-hover:translate-x-1" />
     </div>
   </div>
 
-  <p class="truncate">
-    {description}
-  </p>
+  <p class="truncate">{description}</p>
 </a>

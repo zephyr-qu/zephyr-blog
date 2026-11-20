@@ -53,7 +53,6 @@
     display: block;
     overflow-x: auto;
     overflow-y: hidden;
-    -webkit-overflow-scrolling: touch;
   }
 }
 
@@ -98,11 +97,11 @@
 
 .post blockquote::before {
   display: block;
-  height: auto;
-  width: 4px;
-  max-width: 1px;
+  /* 1px 刻度线：宽度只写一处，避免 width/max-width 互相打架，
+     高度交给 flex 的默认 stretch 撑满整段引用。 */
+  width: 1px;
   background-color: oklch(0.6 0.15 30);
-  content: '';
+  content: "";
   flex-shrink: 0;
 }
 
@@ -135,6 +134,8 @@
 }
 
 .post pre > code {
+  /* .post code 的 inline 内边距在代码块里要清零：pre 自己已有 1rem。 */
+  padding: 0;
   background-color: transparent;
 }
 

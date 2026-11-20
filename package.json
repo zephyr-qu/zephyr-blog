@@ -10,6 +10,8 @@
     "deploy": "pnpm run build && wrangler deploy",
     "preview": "pnpm run build && wrangler dev",
     "check": "astro check",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "commit": "pi -p --no-extensions --no-skills --no-themes --tools read,bash \"分析当前 git 变更，生成符合 Conventional Commits 规范的提交信息，然后执行 git add、commit 并推送到远程仓库\"",
     "astro": "astro",
     "new-post": "node scripts/new-post.js"
@@ -29,6 +31,9 @@
     "@astrojs/cloudflare": "^14.4.0",
     "@types/hast": "^3.0.5",
     "@types/node": "^26.6.6",
+    "prettier": "^3.10.1",
+    "prettier-plugin-astro": "^1.1.2",
+    "prettier-plugin-tailwindcss": "^0.8.1",
     "typescript": "^6.0.3",
     "wrangler": "^4.151.2"
   }

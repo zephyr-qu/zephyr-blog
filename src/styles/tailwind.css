@@ -46,21 +46,30 @@
 
 .theme-transitioning,
 .theme-transitioning * {
-  transition: background-color 0.5s ease,
-              color 0.5s ease,
-              border-color 0.5s ease,
-              box-shadow 0.5s ease !important;
+  transition:
+    background-color 0.5s ease,
+    color 0.5s ease,
+    border-color 0.5s ease,
+    box-shadow 0.5s ease !important;
 }
 
 /* ── View Transitions (ClientRouter) ── */
 @keyframes vt-fade-out {
-  from { opacity: 1; }
-  to   { opacity: 0; }
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
 }
 
 @keyframes vt-fade-in {
-  from { opacity: 0; }
-  to   { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 /* Root crossfade: old page leaves fast, new page lands right after */
@@ -83,13 +92,25 @@
 
 /* Post list: short direction cue */
 @keyframes post-list-old {
-  from { opacity: 1; transform: translateY(0); }
-  to   { opacity: 0; transform: translateY(-12px); }
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
 }
 
 @keyframes post-list-new {
-  from { opacity: 0; transform: translateY(12px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 ::view-transition-old(post-list) {
@@ -110,7 +131,6 @@
     animation-duration: 1ms !important;
   }
 }
-
 
 .toc-container {
   width: 12rem;
@@ -166,11 +186,13 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  transition: color 0.2s ease-out, text-indent 0.2s ease-out;
+  transition:
+    color 0.2s ease-out,
+    text-indent 0.2s ease-out;
   cursor: pointer;
 }
 .toc-link::before {
-  content: '';
+  content: "";
   position: absolute;
   left: 0;
   top: 50%;
@@ -192,7 +214,9 @@
   line-height: 1.375rem;
   color: var(--text-secondary);
   opacity: 0;
-  transition: opacity 0.2s ease-out, left 0.2s ease-out;
+  transition:
+    opacity 0.2s ease-out,
+    left 0.2s ease-out;
   pointer-events: none;
   overflow: hidden;
   white-space: nowrap;
@@ -282,7 +306,9 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: color 0.2s ease, border-color 0.2s ease;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease;
 }
 .toc-fab:hover {
   color: var(--text-primary);
@@ -323,7 +349,7 @@
     margin: 0;
     padding: 1.75rem 1.25rem 1rem;
     border-bottom: 1px solid var(--border-color);
-    font-family: var(--font-playfair), 'Playfair Display', serif;
+    font-family: var(--font-playfair), "Playfair Display", serif;
     font-size: 0.9375rem;
     font-weight: 600;
     letter-spacing: -0.02em;

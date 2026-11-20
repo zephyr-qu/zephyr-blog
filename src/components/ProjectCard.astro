@@ -15,44 +15,46 @@ const formatTechs = (values: string[]) =>
 ---
 
 <>
-  {
-    isComingSoon && (
-      <div class="group flex w-full flex-col justify-between gap-2 rounded-md border border-border p-4 md:flex-row md:items-center">
-        <div class="flex flex-col gap-2 md:flex-row md:items-center md:gap-4">
-          <p class="font-heading text-text-primary">{title}</p>
-          <p>{formatTechs(techs)}</p>
-        </div>
-
-        <p class="w-fit rounded-md bg-surface-secondary px-4 py-1">Soon</p>
+  {isComingSoon && (
+    <div class="group flex w-full flex-col justify-between gap-2 rounded-md border border-border p-4 md:flex-row md:items-center">
+      <div class="flex flex-col gap-2 md:flex-row md:items-center md:gap-4">
+        <p class="font-heading text-text-primary">{title}</p>
+        <p>{formatTechs(techs)}</p>
       </div>
-    )
-  }
 
-  {
-    !isComingSoon && (
-      <a
-        class="group relative flex w-full cursor-pointer flex-col justify-between gap-2 rounded-md border border-border p-4 transition-all duration-300 hover:-translate-y-2 hover:border-border-hover md:flex-row md:items-center"
-        href={link}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        <div class="flex flex-col gap-4 pr-8 md:flex-row md:items-center md:pr-0">
-          <div class="flex items-center gap-3">
-            <p class="font-heading text-text-primary">{title}</p>
-            {
-              badge && (
-                <span class:list={["flex w-fit shrink-0 items-center gap-1.5 rounded-md border px-2.5 py-0.5 text-xs", badgeClass]}>
-                  <span class="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true"></span>
-                  {badge}
-                </span>
-              )
-            }
-          </div>
-          <p>{formatTechs(techs)}</p>
+      <p class="w-fit rounded-md bg-surface-secondary px-4 py-1">Soon</p>
+    </div>
+  )}
+
+  {!isComingSoon && (
+    <a
+      class="group relative flex w-full cursor-pointer flex-col justify-between gap-2 rounded-md border border-border p-4 transition-all duration-300 hover:-translate-y-2 hover:border-border-hover md:flex-row md:items-center"
+      href={link}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <div class="flex flex-col gap-4 pr-8 md:flex-row md:items-center md:pr-0">
+        <div class="flex items-center gap-3">
+          <p class="font-heading text-text-primary">{title}</p>
+          {badge && (
+            <span
+              class:list={[
+                "flex w-fit shrink-0 items-center gap-1.5 rounded-md border px-2.5 py-0.5 text-xs",
+                badgeClass,
+              ]}
+            >
+              <span
+                class="h-1.5 w-1.5 rounded-full bg-current"
+                aria-hidden="true"
+              ></span>
+              {badge}
+            </span>
+          )}
         </div>
+        <p>{formatTechs(techs)}</p>
+      </div>
 
-        <ArrowUpRight class="absolute top-4 right-4 text-arrow transition-all duration-300 group-hover:translate-x-1 md:static md:shrink-0" />
-      </a>
-    )
-  }
+      <ArrowUpRight class="absolute top-4 right-4 text-arrow transition-all duration-300 group-hover:translate-x-1 md:static md:shrink-0" />
+    </a>
+  )}
 </>

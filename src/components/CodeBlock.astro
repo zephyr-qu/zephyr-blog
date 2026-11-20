@@ -18,38 +18,40 @@
       '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
 
     function enhanceCodeBlocks() {
-      document.querySelectorAll<HTMLElement>('.post pre').forEach(function (pre) {
-        if (pre.dataset.copyBound === 'true') return;
-        pre.dataset.copyBound = 'true';
+      document
+        .querySelectorAll<HTMLElement>(".post pre")
+        .forEach(function (pre) {
+          if (pre.dataset.copyBound === "true") return;
+          pre.dataset.copyBound = "true";
 
-        var btn = document.createElement('button');
-        btn.className = 'code-copy-btn';
-        btn.setAttribute('aria-label', 'Copy code');
-        btn.innerHTML = ICON_COPY;
-        btn.addEventListener('click', function () {
-          if (!navigator.clipboard) return;
-          var code = pre.querySelector('code');
-          if (!code) return;
-          navigator.clipboard
-            .writeText(code.textContent || '')
-            .then(function () {
-              btn.classList.add('copied');
-              btn.innerHTML = ICON_DONE;
-              setTimeout(function () {
-                btn.classList.remove('copied');
-                btn.innerHTML = ICON_COPY;
-              }, 2000);
-            })
-            .catch(function () {
-              /* 无权限或非安全上下文：保持原图标，不弹错 */
-            });
+          var btn = document.createElement("button");
+          btn.className = "code-copy-btn";
+          btn.setAttribute("aria-label", "Copy code");
+          btn.innerHTML = ICON_COPY;
+          btn.addEventListener("click", function () {
+            if (!navigator.clipboard) return;
+            var code = pre.querySelector("code");
+            if (!code) return;
+            navigator.clipboard
+              .writeText(code.textContent || "")
+              .then(function () {
+                btn.classList.add("copied");
+                btn.innerHTML = ICON_DONE;
+                setTimeout(function () {
+                  btn.classList.remove("copied");
+                  btn.innerHTML = ICON_COPY;
+                }, 2000);
+              })
+              .catch(function () {
+                /* 无权限或非安全上下文：保持原图标，不弹错 */
+              });
+          });
+          pre.appendChild(btn);
         });
-        pre.appendChild(btn);
-      });
     }
 
     enhanceCodeBlocks();
-    document.addEventListener('astro:page-load', enhanceCodeBlocks);
+    document.addEventListener("astro:page-load", enhanceCodeBlocks);
   })();
 </script>
 
@@ -70,7 +72,10 @@
     color: var(--text-secondary);
     cursor: pointer;
     opacity: 0;
-    transition: opacity 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+    transition:
+      opacity 0.2s ease,
+      color 0.2s ease,
+      background-color 0.2s ease;
   }
 
   .post pre:hover .code-copy-btn {

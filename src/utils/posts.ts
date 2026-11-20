@@ -21,11 +21,11 @@ export async function getPublishedPosts(): Promise<PostEntry[]> {
       (post) =>
         post.data.isPublish &&
         !post.data.isDraft &&
-        post.data.publishedAt <= now
+        post.data.publishedAt <= now,
     )
     .sort(
       (first, second) =>
-        second.data.publishedAt.getTime() - first.data.publishedAt.getTime()
+        second.data.publishedAt.getTime() - first.data.publishedAt.getTime(),
     );
 }
 
@@ -37,7 +37,5 @@ export function countPostPages(posts: PostEntry[]): number {
 
 /** 全部标签（content schema 已统一小写去重，这里只做跨文章合并）。 */
 export function collectTags(posts: PostEntry[]): string[] {
-  return [
-    ...new Set(posts.flatMap((post) => post.data.tags ?? [])),
-  ].sort();
+  return [...new Set(posts.flatMap((post) => post.data.tags ?? []))].sort();
 }

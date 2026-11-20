@@ -12,50 +12,68 @@ type Props = {
 const { toc } = Astro.props;
 ---
 
-{
-  toc.length > 0 && (
-    <>
-      {/*
+{toc.length > 0 && (
+  <>
+    {/*
         只有一份列表：桌面是左侧刻度侧栏，移动端同一节点变成左侧抽屉
         （样式在 tailwind.css 的 max-width:1023px 块里）。
         移动端入口是左下角一个浮动按钮，不再有「滚动浮现的顶部条」。
       */}
-      <nav class="toc-container" id="toc-container" aria-label="On this page">
-        <p class="toc-label">On this page</p>
-        <ul class="toc-list" id="toc-list">
-          {toc.map((h) => (
-            <li class={`toc-item toc-level-${h.depth}`}>
-              <a href={`#${h.slug}`} class="toc-link" data-text={h.text}>{h.text}</a>
-            </li>
-          ))}
-        </ul>
-        <button
-          class="toc-close"
-          id="toc-drawer-close"
-          aria-label="Close table of contents"
+    <nav class="toc-container" id="toc-container" aria-label="On this page">
+      <p class="toc-label">On this page</p>
+      <ul class="toc-list" id="toc-list">
+        {toc.map((h) => (
+          <li class={`toc-item toc-level-${h.depth}`}>
+            <a href={`#${h.slug}`} class="toc-link" data-text={h.text}>
+              {h.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <button
+        class="toc-close"
+        id="toc-drawer-close"
+        aria-label="Close table of contents"
+      >
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
         >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18" />
-            <line x1="6" y1="6" x2="18" y2="18" />
-          </svg>
-        </button>
-      </nav>
-
-      <div class="toc-overlay" id="toc-overlay"></div>
-
-      <button class="toc-fab" id="toc-open" aria-label="Open table of contents">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="9" y1="6" x2="21" y2="6" />
-          <line x1="9" y1="12" x2="21" y2="12" />
-          <line x1="9" y1="18" x2="21" y2="18" />
-          <circle cx="4" cy="6" r="1.25" />
-          <circle cx="4" cy="12" r="1.25" />
-          <circle cx="4" cy="18" r="1.25" />
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
         </svg>
       </button>
-    </>
-  )
-}
+    </nav>
+
+    <div class="toc-overlay" id="toc-overlay"></div>
+
+    <button class="toc-fab" id="toc-open" aria-label="Open table of contents">
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <line x1="9" y1="6" x2="21" y2="6" />
+        <line x1="9" y1="12" x2="21" y2="12" />
+        <line x1="9" y1="18" x2="21" y2="18" />
+        <circle cx="4" cy="6" r="1.25" />
+        <circle cx="4" cy="12" r="1.25" />
+        <circle cx="4" cy="18" r="1.25" />
+      </svg>
+    </button>
+  </>
+)}
 
 <script>
   /* ════════════════════════════════════════════════════════════════
@@ -77,18 +95,21 @@ const { toc } = Astro.props;
       }
       current.closeDrawer = function () {};
 
-      var container = document.getElementById('toc-container');
-      if (!container || !container.querySelector('.toc-link[href^="#"]')) return;
+      var container = document.getElementById("toc-container");
+      if (!container || !container.querySelector('.toc-link[href^="#"]'))
+        return;
 
-      var overlay = document.getElementById('toc-overlay');
-      var openBtn = document.getElementById('toc-open');
-      var closeBtn = document.getElementById('toc-drawer-close');
+      var overlay = document.getElementById("toc-overlay");
+      var openBtn = document.getElementById("toc-open");
+      var closeBtn = document.getElementById("toc-drawer-close");
 
-      var links = Array.from(container.querySelectorAll('.toc-link')) as HTMLElement[];
+      var links = Array.from(
+        container.querySelectorAll(".toc-link"),
+      ) as HTMLElement[];
       var headings = links
         .map(function (link: Element): HTMLElement | null {
-          var href = link.getAttribute('href');
-          if (!href || href === '#') return null;
+          var href = link.getAttribute("href");
+          if (!href || href === "#") return null;
           return document.getElementById(href.slice(1));
         })
         .filter(function (h: HTMLElement | null): h is HTMLElement {
@@ -97,25 +118,26 @@ const { toc } = Astro.props;
 
       /* ── 点击：平滑滚动，不触发 hash 导航 ── */
       function handleTocClick(link: Element) {
-        var href = link.getAttribute('href');
-        if (!href || !href.startsWith('#')) return;
+        var href = link.getAttribute("href");
+        if (!href || !href.startsWith("#")) return;
         var targetEl = document.getElementById(href.slice(1));
         if (!targetEl) return;
-        var top = targetEl.getBoundingClientRect().top + window.scrollY - ACTIVE_OFFSET;
-        window.scrollTo({ top: top, behavior: 'smooth' });
+        var top =
+          targetEl.getBoundingClientRect().top + window.scrollY - ACTIVE_OFFSET;
+        window.scrollTo({ top: top, behavior: "smooth" });
         // 只改 URL，不新增历史条目，且必须把 Astro 写入的 state 原样传回去：
         // replaceState(null, ...) 会抹掉 ClientRouter 的 {index} 状态。
-        history.replaceState(history.state, '', href);
+        history.replaceState(history.state, "", href);
       }
 
-      container.addEventListener('click', function (e: Event) {
+      container.addEventListener("click", function (e: Event) {
         var target = e.target;
         if (!target || !(target instanceof Element)) return;
-        var link = target.closest('.toc-link');
+        var link = target.closest(".toc-link");
         if (!link) return;
         e.preventDefault();
         handleTocClick(link);
-        if (container!.classList.contains('is-open')) closeDrawer();
+        if (container!.classList.contains("is-open")) closeDrawer();
       });
 
       /* ── 当前小节高亮 ── */
@@ -129,7 +151,10 @@ const { toc } = Astro.props;
 
       function setActive(id: string | null) {
         links.forEach(function (link: HTMLElement) {
-          link.classList.toggle('active', id != null && link.getAttribute('href') === '#' + id);
+          link.classList.toggle(
+            "active",
+            id != null && link.getAttribute("href") === "#" + id,
+          );
         });
       }
 
@@ -139,7 +164,7 @@ const { toc } = Astro.props;
           function () {
             setActive(currentHeadingId());
           },
-          { rootMargin: '-' + ACTIVE_OFFSET + 'px 0px -65% 0px', threshold: 0 }
+          { rootMargin: "-" + ACTIVE_OFFSET + "px 0px -65% 0px", threshold: 0 },
         );
         headings.forEach(function (h: HTMLElement) {
           observer!.observe(h);
@@ -149,30 +174,30 @@ const { toc } = Astro.props;
       /* ── 移动端抽屉（滚动锁由 CSS 的 html:has() 负责） ── */
       function openDrawer() {
         if (!overlay) return;
-        container!.classList.add('is-open');
-        overlay.classList.add('open');
+        container!.classList.add("is-open");
+        overlay.classList.add("open");
       }
 
       function closeDrawer() {
         if (!overlay) return;
-        container!.classList.remove('is-open');
-        overlay.classList.remove('open');
+        container!.classList.remove("is-open");
+        overlay.classList.remove("open");
       }
       current.closeDrawer = closeDrawer;
 
-      if (openBtn) openBtn.addEventListener('click', openDrawer);
-      if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
-      if (overlay) overlay.addEventListener('click', closeDrawer);
+      if (openBtn) openBtn.addEventListener("click", openDrawer);
+      if (closeBtn) closeBtn.addEventListener("click", closeDrawer);
+      if (overlay) overlay.addEventListener("click", closeDrawer);
 
       dispose = function () {
         if (observer) observer.disconnect();
       };
     }
 
-    document.addEventListener('keydown', function (e: KeyboardEvent) {
-      if (e.key === 'Escape') current.closeDrawer();
+    document.addEventListener("keydown", function (e: KeyboardEvent) {
+      if (e.key === "Escape") current.closeDrawer();
     });
-    document.addEventListener('astro:page-load', init);
+    document.addEventListener("astro:page-load", init);
     init();
   })();
 </script>

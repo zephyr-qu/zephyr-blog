@@ -17,24 +17,33 @@ const posts = regularPosts.slice(0, POSTS_PER_PAGE);
 
 <Layout title="Posts">
   <main class="flex flex-col gap-20">
-    <h1 class="font-heading text-2xl text-text-primary" style="view-transition-name: page-heading">Posts</h1>
+    <h1
+      class="font-heading text-2xl text-text-primary"
+      style="view-transition-name: page-heading"
+    >
+      Posts
+    </h1>
 
-    <article class="flex flex-col gap-4" style="view-transition-name: post-list">
-      {
-        featuredPosts.length > 0 && (
-          <>
-            <div class="flex flex-col gap-4">
-              {featuredPosts.map((post) => <PostListItem {post} featured />)}
-            </div>
-            <div class="border-t border-border/50"></div>
-          </>
-        )
-      }
+    <article
+      class="flex flex-col gap-4"
+      style="view-transition-name: post-list"
+    >
+      {featuredPosts.length > 0 && (
+        <>
+          <div class="flex flex-col gap-4">
+            {featuredPosts.map((post) => (
+              <PostListItem {post} featured />
+            ))}
+          </div>
+          <div class="border-t border-border/50"></div>
+        </>
+      )}
 
-      {posts.map((post) => <PostListItem {post} />)}
+      {posts.map((post) => (
+        <PostListItem {post} />
+      ))}
     </article>
 
     <Pagination currentPage={1} totalPages={totalPages} />
   </main>
 </Layout>
-

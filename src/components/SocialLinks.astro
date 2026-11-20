@@ -4,28 +4,26 @@ import presentation from "@/data/presentation";
 ---
 
 <ul role="list" class="flex flex-row items-center gap-1.5">
-  {
-    presentation.socials.map((social, index) => (
-      <>
-        <li>
-          <Link href={social.link} label={social.label} />
-        </li>
+  {presentation.socials.map((social, index) => (
+    <>
+      <li>
+        <Link href={social.link} label={social.label} />
+      </li>
 
-        {presentation.socials.length - 1 !== index && <li>/</li>}
-      </>
-    ))
-  }
-    <li>/</li>
-    <li>
-      <a
-        href="/rss.xml"
-        target="_self"
-        class="hover:text-text-primary cursor-pointer"
-      >
-        RSS
-        <span class="sr-only">RSS Feed</span>
-      </a>
-    </li>
+      {presentation.socials.length - 1 !== index && <li>/</li>}
+    </>
+  ))}
+  <li>/</li>
+  <li>
+    <a
+      href="/rss.xml"
+      target="_self"
+      class="hover:text-text-primary cursor-pointer"
+    >
+      RSS
+      <span class="sr-only">RSS Feed</span>
+    </a>
+  </li>
 </ul>
 
 <style>

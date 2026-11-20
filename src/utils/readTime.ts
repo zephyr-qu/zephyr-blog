@@ -24,7 +24,7 @@ export function getReadTime(text: string): string {
 
   const minutes = Math.max(
     1,
-    Math.round(cjkCount / CJK_PER_MIN + wordCount / WORDS_PER_MIN)
+    Math.round(cjkCount / CJK_PER_MIN + wordCount / WORDS_PER_MIN),
   );
   return `${minutes} min read`;
 }
