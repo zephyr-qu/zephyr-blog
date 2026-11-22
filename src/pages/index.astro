@@ -34,15 +34,13 @@ const posts = await getPublishedPosts();
         </h1>
 
         <h2 class="w-auto max-w-[60ch] leading-6">
-          NiHao! I'm a{" "}
-          <em class="text-orange-500">Chinese full-stack developer</em> with
-          over
-          <em class="text-orange-500">one year</em> of development experience. I
-          work with
-          <em class="text-orange-500">Java and TypeScript</em>. Currently, I'm
-          studying
-          <em class="text-orange-500">Flutter</em> and exploring
-          <em class="text-orange-500">Vibe Coding</em>.
+          {presentation.intro.map((part) =>
+            part.emphasis ? (
+              <em class="text-orange-500">{part.text}</em>
+            ) : (
+              part.text
+            ),
+          )}
         </h2>
 
         <SocialLinks />

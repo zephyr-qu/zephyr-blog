@@ -50,7 +50,7 @@ front matter 字段（schema 见 `src/content.config.ts`）：
 ## 配置
 
 - `src/data/config.ts`：站点 URL、标题、描述、X handle、OG 图
-- `src/data/presentation.ts`：首页邮箱、标题、头像、社交链接
+- `src/data/presentation.ts`：首页邮箱、标题、头像、自介文案、社交链接。自介写成 `intro` 片段数组，`emphasis: true` 的片段会渲染成橙色 `<em>`
 - `src/data/projects.ts`：首页项目列表（版本标签、是否近期项目）
 - `src/styles/tailwind.css`：颜色、字体与全部主题变量
 
