@@ -9,3 +9,6 @@ minimumReleaseAgeExclude:
   - astro@7.0.0
 overrides:
   style-to-js: 1.1.21
+  # astro-robots-txt 声明的是 zod ^3.22.2，锁文件却停在 3.22.2：
+  # 提到 3.x 末端（仍在它自己的范围内）以清掉 zod 的 DoS 公告。
+  astro-robots-txt>zod: ^3.25.76
