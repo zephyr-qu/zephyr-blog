@@ -2,6 +2,8 @@
 import { getPublishedPosts } from "@/utils/posts";
 import { tagPath } from "@/utils/paths";
 import Layout from "@/layouts/Layout.astro";
+import { SITE_TITLE } from "@/data/config";
+import { breadcrumbSchema, collectionPageSchema } from "@/utils/seo";
 
 const posts = await getPublishedPosts();
 
@@ -16,9 +18,24 @@ const tags = Array.from(counts, ([name, count]) => ({ name, count })).sort(
   (first, second) =>
     second.count - first.count || first.name.localeCompare(second.name),
 );
+const pageDescription = `Browse all ${tags.length} tags on ${SITE_TITLE}.`;
 ---
 
-<Layout title="Tags" description="Browse all articles by tag">
+<Layout
+  title="Tags"
+  description={pageDescription}
+  jsonLd={[
+    collectionPageSchema({
+      name: "Tags",
+      description: pageDescription,
+      path: "/tags/",
+    }),
+    breadcrumbSchema([
+      { name: "Home", path: "/" },
+      { name: "Tags", path: "/tags/" },
+    ]),
+  ]}
+>
   <main class="flex flex-col gap-8">
     <h1
       class="font-heading text-2xl text-text-primary"

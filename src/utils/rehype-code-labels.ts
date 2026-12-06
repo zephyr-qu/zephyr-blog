@@ -3,7 +3,7 @@ import type { Element, Root } from "hast";
 /**
  * 给 Shiki 代码块加上语言标签。
  *
- * 语言本来就在构建产物里（`data-language` 或 `language-xxx` 类），之前是客户端
+ * 语言本来就在构建产物里（Shiki 写在 `<pre>` 上的 `data-language`），之前是客户端
  * 每次页面加载扫一遍 `<pre>` 再插一个 span，纯属把构建期信息挪到运行时。
  */
 export function rehypeCodeLabels() {
@@ -33,19 +33,11 @@ function classList(value: Element["properties"][string]): string[] {
 function addLabel(pre: Element) {
   const props = pre.properties ?? {};
 
-  let lang = typeof props.dataLanguage === "string" ? props.dataLanguage : "";
-  // Shiki 还没跑时语言写在 <code class="language-js"> 上。
-  if (!lang) {
-    const code = pre.children.find(
-      (child): child is Element =>
-        child.type === "element" && child.tagName === "code",
-    );
-    const match = classList(code?.properties?.className).find((name) =>
-      name.startsWith("language-"),
-    );
-    if (match) lang = match.slice("language-".length);
-  }
-
+  // 只认 Shiki 写在 <pre> 上的 data-language：Astro 的内置 rehype-shiki 排在用户
+  // rehype 插件之前，普通代码块到这里时 <code> 上的 language-* 类已经被吃掉了。
+  // 被 excludeLangs 排除的块（math、mermaid 这类）没走 Shiki、不带 data-language，
+  // 也就不加标签。
+  const lang = typeof props.dataLanguage === "string" ? props.dataLanguage : "";
   if (!lang) return;
 
   const alreadyLabelled = pre.children.some(

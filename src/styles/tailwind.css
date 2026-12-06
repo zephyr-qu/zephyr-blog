@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import "./fonts.css";
 
 @custom-variant light (&:where(.light &));
 
@@ -12,17 +11,15 @@
   --color-border: var(--border-color);
   --color-border-hover: var(--border-hover);
   --color-arrow: var(--arrow);
-  --font-heading: var(--font-playfair), "Playfair Display", serif;
-  --font-body: var(--font-open-sans), "Open Sans", sans-serif;
+  --font-heading: var(--font-playfair);
+  --font-body: var(--font-open-sans);
   /* Tailwind v4: 覆盖 --font-sans 才会真正作用到 body（v4 的 preflight 走
      --default-font-family → --font-sans）。之前的 fontFamily.sans 写在
      tailwind.config.cjs 里，v4 不会自动加载 JS 配置，所以从未生效。 */
-  --font-sans: var(--font-open-sans), "Open Sans", sans-serif;
+  --font-sans: var(--font-open-sans);
 }
 
 :root {
-  --font-open-sans: "Open Sans";
-  --font-playfair: "Playfair Display";
   --surface: oklch(0.13 0.006 55);
   --surface-secondary: oklch(0.18 0.008 55);
   --surface-code: oklch(0.23 0.008 55);
@@ -157,7 +154,7 @@
   text-transform: uppercase;
   color: var(--text-secondary);
   margin-bottom: 0.75rem;
-  padding-left: 1.75rem;
+  padding-left: 0;
   opacity: 0.6;
 }
 .toc-list,
@@ -206,7 +203,8 @@
 .toc-link::after {
   content: attr(data-text);
   position: absolute;
-  left: -0.5rem;
+  /* 让开刻度：28px 刻度 + 4px 间隙；hover 时左移 4px 接住动画 */
+  left: 2rem;
   top: 0;
   font-family: inherit;
   font-size: 0.8125rem;
@@ -221,11 +219,11 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  max-width: 100%;
+  max-width: calc(100% - 2rem);
 }
 .toc-link:hover::after {
   opacity: 1;
-  left: -0.75rem;
+  left: 1.75rem;
 }
 .toc-link:is(:hover, .active)::before {
   opacity: 0.8;
@@ -244,10 +242,11 @@
   width: 1.25rem;
 }
 .toc-level-3 .toc-link::after {
-  left: 0.25rem;
+  left: 2.5rem;
+  max-width: calc(100% - 2.5rem);
 }
 .toc-level-3 .toc-link:hover::after {
-  left: 0;
+  left: 2.25rem;
 }
 .toc-overlay {
   position: fixed;
@@ -337,19 +336,28 @@
     border-right: 1px solid var(--border-color);
     box-shadow: 4px 0 30px rgba(0, 0, 0, 0.18);
     transform: translateX(-100%);
-    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    /* 关闭态用 visibility 退出可访问树和 Tab 顺序：只做 transform 的话，
+       屏幕外的目录链接仍然能被键盘 Tab 到 */
+    visibility: hidden;
+    transition:
+      transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s linear 0.4s;
     overflow-y: auto;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
   }
   .toc-container.is-open {
     transform: translateX(0);
+    visibility: visible;
+    transition:
+      transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s;
   }
   .toc-container .toc-label {
     margin: 0;
     padding: 1.75rem 1.25rem 1rem;
     border-bottom: 1px solid var(--border-color);
-    font-family: var(--font-playfair), "Playfair Display", serif;
+    font-family: var(--font-playfair);
     font-size: 0.9375rem;
     font-weight: 600;
     letter-spacing: -0.02em;
@@ -402,5 +410,18 @@
 @media (max-width: 1023px) {
   html:has(.toc-container.is-open) {
     overflow: hidden;
+  }
+}
+
+/* 系统开启「减少动态效果」时：抽屉、遮罩、刻度文字全部瞬变。
+   （点击跳转的平滑滚动由 TableOfContents 里的 prefersReducedMotion() 处理） */
+@media (prefers-reduced-motion: reduce) {
+  .toc-container,
+  .toc-container.is-open,
+  .toc-overlay,
+  .toc-container .toc-link,
+  .toc-container .toc-link::before,
+  .toc-container .toc-link::after {
+    transition: none;
   }
 }

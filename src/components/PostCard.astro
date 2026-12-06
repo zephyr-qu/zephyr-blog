@@ -1,36 +1,43 @@
 ---
+import type { PostEntry } from "@/utils/posts";
 import formatDate from "@/utils/formatDate";
 import { postPath } from "@/utils/paths";
+import { getReadTime } from "@/utils/readTime";
 import ArrowUpRight from "@/components/shared/ArrowUpRight.astro";
 
+/**
+ * 首页的置顶卡片。和 PostListItem 一样直接收整篇文章，不再把 title /
+ * description / publishedAt / readTime / slug 拍平成五个 props —— 那样每次改
+ * schema 都要在调用处跟着改一遍，`readTime` 也得由页面算好再传进来。
+ */
 type Props = {
-  title: string;
-  publishedAt: Date;
-  description: string;
-  readTime: string;
-  slug: string;
+  post: PostEntry;
 };
 
-const { title, publishedAt, description, slug, readTime } = Astro.props;
+const { post } = Astro.props;
 ---
 
 <a
   class="group flex min-w-0 flex-1 cursor-pointer flex-col gap-2 rounded-md border border-border p-4 transition-all duration-300 hover:-translate-y-2 hover:border-border-hover"
-  href={postPath(slug)}
+  href={postPath(post.id)}
   data-astro-prefetch
 >
   <div class="flex w-full flex-col justify-between gap-2 md:flex-row md:items-center">
-    <p class="font-heading text-text-primary">{title}</p>
+    <h3 class="font-heading text-text-primary">{post.data.title}</h3>
     <div class="flex w-full flex-row items-center justify-between gap-4 md:w-auto md:justify-end">
-      <p>{formatDate(publishedAt)}</p>
+      <time datetime={post.data.publishedAt.toISOString()}>
+        {formatDate(post.data.publishedAt)}
+      </time>
       <span aria-hidden="true" class="text-xs">
         ·
       </span>
-      <span class="whitespace-nowrap text-xs">{readTime}</span>
+      <span class="whitespace-nowrap text-xs">
+        {getReadTime(post.body ?? "")}
+      </span>
 
       <ArrowUpRight class="shrink-0 text-arrow transition-all duration-300 group-hover:translate-x-1" />
     </div>
   </div>
 
-  <p class="truncate">{description}</p>
+  <p class="truncate">{post.data.description}</p>
 </a>

@@ -1,52 +1,44 @@
 ---
 import Layout from "@/layouts/Layout.astro";
-import PostListItem from "@/components/PostListItem.astro";
-import Pagination from "@/components/Pagination.astro";
-import {
-  getPublishedPosts,
-  countPostPages,
-  POSTS_PER_PAGE,
-} from "@/utils/posts";
-
-const allPosts = await getPublishedPosts();
-const regularPosts = allPosts.filter((post) => !post.data.isFeatured);
-const totalPages = countPostPages(allPosts);
+import PostList from "@/components/PostList.astro";
+import { getPublishedPosts } from "@/utils/posts";
+import { countPostPages, getPostPage } from "@/utils/pagination";
+import { SITE_TITLE } from "@/data/config";
+import { breadcrumbSchema, collectionPageSchema } from "@/utils/seo";
 
 export async function getStaticPaths() {
-  const posts = await getPublishedPosts();
-  const total = countPostPages(posts);
+  // 第 1 页是 /posts/ 本身，这里只生成第 2 页起的路径
+  const totalPages = countPostPages(await getPublishedPosts());
 
-  const paths = [];
-  for (let page = 2; page <= total; page++) {
-    paths.push({ params: { page: String(page) } });
-  }
-  return paths;
+  return Array.from({ length: Math.max(0, totalPages - 1) }, (_, index) => ({
+    params: { page: String(index + 2) },
+  }));
 }
 
-const { page } = Astro.params;
-const currentPage = Number(page);
-const start = (currentPage - 1) * POSTS_PER_PAGE;
-const posts = regularPosts.slice(start, start + POSTS_PER_PAGE);
+const { currentPage, posts, featured, totalPages } = getPostPage(
+  await getPublishedPosts(),
+  Number(Astro.params.page),
+);
+const pageDescription = `Page ${currentPage} of ${totalPages} — all posts on ${SITE_TITLE}.`;
 ---
 
-<Layout title={`Posts - Page ${currentPage}`}>
+<Layout
+  title={`Posts - Page ${currentPage}`}
+  description={pageDescription}
+  jsonLd={[
+    collectionPageSchema({
+      name: `Posts - Page ${currentPage}`,
+      description: pageDescription,
+      path: `/posts/page/${currentPage}/`,
+    }),
+    breadcrumbSchema([
+      { name: "Home", path: "/" },
+      { name: "Posts", path: "/posts/" },
+      { name: `Page ${currentPage}`, path: `/posts/page/${currentPage}/` },
+    ]),
+  ]}
+>
   <main class="flex flex-col gap-20">
-    <h1
-      class="font-heading text-2xl text-text-primary"
-      style="view-transition-name: page-heading"
-    >
-      Posts
-    </h1>
-
-    <article
-      class="flex flex-col gap-4"
-      style="view-transition-name: post-list"
-    >
-      {posts.map((post) => (
-        <PostListItem {post} />
-      ))}
-    </article>
-
-    <Pagination currentPage={currentPage} totalPages={totalPages} />
+    <PostList {posts} {featured} {currentPage} {totalPages} />
   </main>
 </Layout>

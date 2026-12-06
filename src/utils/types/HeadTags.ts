@@ -13,4 +13,6 @@ export type HeadTags = {
     image?: string;
     alt?: string;
   };
+  /** schema.org 实体（JSON-LD），SEOTags 统一包成 @graph 输出。 */
+  jsonLd?: Record<string, unknown>[];
 };

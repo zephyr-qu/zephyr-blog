@@ -2,6 +2,9 @@
 import { getPublishedPosts, collectTags } from "@/utils/posts";
 import Layout from "@/layouts/Layout.astro";
 import PostListItem from "@/components/PostListItem.astro";
+import { tagPath } from "@/utils/paths";
+import { breadcrumbSchema } from "@/utils/seo";
+import { SITE_TITLE } from "@/data/config";
 
 export async function getStaticPaths() {
   const posts = await getPublishedPosts();
@@ -22,7 +25,17 @@ const allPosts = (await getPublishedPosts()).filter((post) =>
 );
 ---
 
-<Layout title={`Posts tagged "${tag}"`}>
+<Layout
+  title={`Posts tagged "${tag}"`}
+  description={`${allPosts.length} ${allPosts.length === 1 ? "post" : "posts"} tagged "${tag}" on ${SITE_TITLE}.`}
+  jsonLd={[
+    breadcrumbSchema([
+      { name: "Home", path: "/" },
+      { name: "Tags", path: "/tags/" },
+      { name: tag, path: tagPath(tag) },
+    ]),
+  ]}
+>
   <main class="flex flex-col gap-8">
     <h1 class="font-heading text-2xl text-text-primary">
       Posts tagged{" "}

@@ -28,6 +28,24 @@
   text-decoration: underline;
 }
 
+/* 标题锚链接：# 由 CSS 画、hover 才露出来（DOM 里不留文本，见 astro.config.mjs） */
+.post .heading-anchor {
+  margin-left: 0.35em;
+  color: var(--text-secondary);
+  text-decoration: none;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.post .heading-anchor::after {
+  content: "#";
+}
+
+.post h2:hover .heading-anchor,
+.post h3:hover .heading-anchor {
+  opacity: 1;
+}
+
 .post table {
   width: 100%;
   border-collapse: separate;
@@ -179,4 +197,10 @@
 
 .post-image:hover {
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+/* 键盘用户：正文图片可以点开灯箱，焦点必须看得见 */
+.post-image:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 3px;
 }

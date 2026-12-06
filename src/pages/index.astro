@@ -1,6 +1,5 @@
 ---
 import { getPublishedPosts } from "@/utils/posts";
-import { getReadTime } from "@/utils/readTime";
 import { Image } from "astro:assets";
 
 import Layout from "@/layouts/Layout.astro";
@@ -8,14 +7,16 @@ import SocialLinks from "@/components/SocialLinks.astro";
 import PostCard from "@/components/PostCard.astro";
 import ProjectCard from "@/components/ProjectCard.astro";
 import Link from "@/components/shared/Link.astro";
+import WaveHand from "@/components/shared/WaveHand.astro";
 
 import presentation from "@/data/presentation";
 import projects from "@/data/projects";
+import { websiteSchema } from "@/utils/seo";
 
 const posts = await getPublishedPosts();
 ---
 
-<Layout>
+<Layout jsonLd={[websiteSchema()]}>
   <main class="flex flex-col gap-20">
     <article class="flex flex-col gap-8 md:flex-row-reverse md:justify-end md:gap-12">
       {presentation.profile && (
@@ -25,15 +26,18 @@ const posts = await getPublishedPosts();
           alt="Portrait of Zephyr"
           width="200"
           height="243"
+          priority
         />
       )}
 
       <div class="flex flex-col gap-8">
         <h1 class="font-heading text-3xl text-text-primary">
           {presentation.title}
+          {"\u00A0"}
+          <WaveHand class="inline-block h-[0.82em] w-[0.82em] align-[-0.06em] text-orange-500" />
         </h1>
 
-        <h2 class="w-auto max-w-[60ch] leading-6">
+        <p class="w-auto max-w-[60ch] leading-6">
           {presentation.intro.map((part) =>
             part.emphasis ? (
               <em class="text-orange-500">{part.text}</em>
@@ -41,7 +45,7 @@ const posts = await getPublishedPosts();
               part.text
             ),
           )}
-        </h2>
+        </p>
 
         <SocialLinks />
       </div>
@@ -49,7 +53,7 @@ const posts = await getPublishedPosts();
 
     <article class="flex flex-col gap-8">
       <header class="flex w-full flex-row justify-between gap-2">
-        <h3 class="font-heading text-lg text-text-primary">Latest posts</h3>
+        <h2 class="font-heading text-lg text-text-primary">Latest posts</h2>
         <Link href="/posts/" label="See all posts" isUnderline />
       </header>
       {posts.length === 0 ? (
@@ -57,13 +61,7 @@ const posts = await getPublishedPosts();
       ) : (
         <section class="grid min-w-0 gap-4 md:grid-cols-2">
           {posts.slice(0, 2).map((post) => (
-            <PostCard
-              publishedAt={post.data.publishedAt}
-              title={post.data.title}
-              description={post.data.description}
-              slug={post.id}
-              readTime={getReadTime(post.body ?? "")}
-            />
+            <PostCard post={post} />
           ))}
         </section>
       )}
@@ -71,9 +69,9 @@ const posts = await getPublishedPosts();
 
     <article class="flex flex-col gap-8">
       <header class="flex w-full flex-row justify-between gap-2">
-        <h3 class="font-heading text-lg text-text-primary">
+        <h2 class="font-heading text-lg text-text-primary">
           Selected projects ({projects.length})
-        </h3>
+        </h2>
       </header>
       {projects.length === 0 && <p>Oops, I must work^^^^^</p>}
 
@@ -85,7 +83,7 @@ const posts = await getPublishedPosts();
 
     <article class="flex flex-col gap-8">
       <header class="flex w-full flex-row justify-between gap-2">
-        <h3 class="font-heading text-lg text-text-primary">Get in touch</h3>
+        <h2 class="font-heading text-lg text-text-primary">Get in touch</h2>
       </header>
       <p>
         Email me at{" "}

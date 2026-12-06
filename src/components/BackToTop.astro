@@ -3,6 +3,7 @@
   class="fixed bottom-5 right-5 z-50 flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface text-text-secondary opacity-0 shadow-sm transition-all duration-300 hover:scale-110 hover:border-border-hover hover:text-text-primary hover:shadow-md md:bottom-8 md:right-8"
   aria-label="Back to top"
   style="pointer-events:none"
+  inert
 >
   <svg
     class="h-5 w-5"
@@ -19,14 +20,11 @@
 </button>
 
 <script>
-  // 行为放在组件里，Layout 只负责组装。
-  // ClientRouter 每次导航都会重新执行这段脚本、但 document 一直存活：
-  // 监听只注册一次，元素引用每次现查（导航后按钮是新节点）。
-  (function () {
-    var win = window as Window & { __backToTopReady?: boolean };
-    if (win.__backToTopReady) return;
-    win.__backToTopReady = true;
+  import { setupOnce } from "@/scripts/pageLifecycle";
 
+  // 行为放在组件里，Layout 只负责组装。
+  // document 级监听只装一次（setupOnce）；元素引用每次现查，导航后按钮是新节点。
+  setupOnce("backToTop", function () {
     var backBtn: HTMLElement | null = null;
     var ticking = false;
 
@@ -48,6 +46,8 @@
             var shouldShow = window.scrollY > 300;
             btn.style.opacity = shouldShow ? "1" : "0";
             btn.style.pointerEvents = shouldShow ? "auto" : "none";
+            // inert 把按钮一并移出 Tab 顺序与可访问树；只改 opacity 会留下隐形焦点目标
+            btn.inert = !shouldShow;
           }
           ticking = false;
         });
@@ -61,5 +61,13 @@
       if (!target.closest("#back-to-top")) return;
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
-  })();
+  });
 </script>
+
+<style>
+  /* 只在滚动后出现：聚焦态必须可见，否则键盘用户会停在一个看不见的按钮上 */
+  #back-to-top:focus-visible {
+    outline: 2px solid var(--text-primary);
+    outline-offset: 2px;
+  }
+</style>

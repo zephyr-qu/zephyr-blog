@@ -1,0 +1,54 @@
+---
+import type { PostEntry } from "@/utils/posts";
+import PostListItem from "./PostListItem.astro";
+import Pagination from "./Pagination.astro";
+
+/**
+ * 文章列表主体：标题 + 列表 + 分页。
+ *
+ * /posts/ 与 /posts/page/N/ 共用同一份结构。此前两页各写一遍（约 45 行逐字
+ * 重复的标题、article 容器与分页），改标题或看板布局时得记得改两处。
+ *
+ * 置顶文章只在第一页出现，是否出现由 getPostPage 决定，这里只管渲染。
+ */
+type Props = {
+  posts: PostEntry[];
+  featured?: PostEntry[];
+  currentPage: number;
+  totalPages: number;
+};
+
+const { posts, featured = [], currentPage, totalPages } = Astro.props;
+---
+
+<h1
+  class="font-heading text-2xl text-text-primary"
+  style="view-transition-name: page-heading"
+>
+  Posts
+</h1>
+
+<article class="flex flex-col gap-4" style="view-transition-name: post-list">
+  {posts.length === 0 && featured.length === 0 ? (
+    <p class="text-text-secondary">No posts yet. Stay tuned 👀...</p>
+  ) : (
+    <>
+      {featured.length > 0 && (
+        <>
+          <div class="flex flex-col gap-4">
+            {featured.map((post) => (
+              <PostListItem {post} featured />
+            ))}
+          </div>
+          <div class="border-t border-border/50"></div>
+        </>
+      )}
+
+      {posts.map((post) => (
+        <PostListItem {post} />
+      ))}
+    </>
+  )}
+</article>
+
+<Pagination {currentPage} {totalPages} />

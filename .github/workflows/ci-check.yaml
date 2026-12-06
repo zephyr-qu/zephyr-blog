@@ -16,5 +16,42 @@ jobs:
           cache: "pnpm"
       - run: pnpm install --frozen-lockfile
       - run: pnpm run format:check
+      # 纯函数单测：比 astro check 更早、更便宜地拦住分页/日期/路径这类逻辑回归
+      - run: pnpm test
       - run: pnpm run check
       - run: pnpm run build
+
+  # 部署（CD）：只在 main 分支的 push 上跑，且必须先通过上面的 CI。
+  # PR 与 feature 分支只验证、不部署。
+  deploy:
+    needs: check-astro
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+    # 串行化同一个 ref 的部署：避免两次连推时两个 deploy 交错上传
+    concurrency:
+      group: deploy-${{ github.ref }}
+      cancel-in-progress: false
+    environment:
+      name: production
+      url: https://www.zephyrqu.top
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+      - name: setup node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: "pnpm"
+      - run: pnpm install --frozen-lockfile
+      # 构建产物就是部署产物：构建时适配器写出 .wrangler/deploy/config.json，
+      # 仓库根目录的 wrangler deploy 据此读取 dist/client 的完整配置
+      - run: pnpm run build
+      - name: deploy to Cloudflare Workers
+        run: pnpm exec wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

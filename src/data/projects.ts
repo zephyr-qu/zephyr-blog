@@ -6,7 +6,6 @@ export type Project = {
   badge?: string;
   /** 最近在做 / 刚发布的项目：版本标签走强调色 */
   recent?: boolean;
-  isComingSoon?: boolean;
 };
 
 const projects: Project[] = [
@@ -25,16 +24,16 @@ const projects: Project[] = [
     recent: true,
   },
   {
-    title: "Zephyr Reader",
-    techs: ["Dart", "Flutter", "Rust"],
-    link: "https://github.com/zephyr-qu/zephyr_reader",
-    badge: "v0.0.1",
-  },
-  {
     title: "FoxPlayer",
     techs: ["Dart", "Flutter", "Signal.dart"],
     link: "https://github.com/zephyr-qu/fox_player_app",
     badge: "v1.0.0",
+  },
+  {
+    title: "Zephyr Reader",
+    techs: ["Dart", "Flutter", "Rust"],
+    link: "https://github.com/zephyr-qu/zephyr_reader",
+    badge: "v0.0.1",
   },
   {
     title: "Zephyr Comics",

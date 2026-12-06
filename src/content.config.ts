@@ -2,6 +2,8 @@ import { defineCollection } from "astro:content";
 import { z } from "astro/zod";
 import { glob } from "astro/loaders";
 
+import { POST_STATUSES } from "./utils/post-status";
+
 const posts = defineCollection({
   loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/posts" }),
   schema: z.object({
@@ -26,8 +28,11 @@ const posts = defineCollection({
             .filter((tag) => tag.length > 0),
         ),
       ]),
-    isPublish: z.boolean(),
-    isDraft: z.boolean().default(false),
+    /**
+     * 发布状态：draft 不构建，published 才会出现。
+     * 必填而不是默认 draft：漏写应该是构建报错，而不是悄悄不上线。
+     */
+    status: z.enum(POST_STATUSES),
     lang: z.string().default("en"),
     isFeatured: z.boolean().default(false),
   }),

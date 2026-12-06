@@ -5,7 +5,7 @@ description: "Lorem ipsum dolor sit amet consectetur et ultrices blandit neque e
 slug: "untitled"
 lang: "en"
 tags: ["astro", "tutorial"]
-isPublish: true
+status: published
 ---
 
 ## Hello World

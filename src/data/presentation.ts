@@ -22,7 +22,7 @@ type Presentation = {
 
 const presentation: Presentation = {
   mail: "zephyr.qu.dev@gmail.com",
-  title: "Hi, I’m Zephyr 👋",
+  title: "Hi, I’m Zephyr",
   profile: "/profile.svg",
   intro: [
     { text: "NiHao! I'm a " },

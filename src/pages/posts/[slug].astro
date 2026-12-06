@@ -1,6 +1,7 @@
 ---
 import { getPublishedPosts } from "@/utils/posts";
-import { tagPath } from "@/utils/paths";
+import { postPath, tagPath } from "@/utils/paths";
+import { articleSchema, breadcrumbSchema } from "@/utils/seo";
 import type { CollectionEntry } from "astro:content";
 import { render } from "astro:content";
 import Layout from "@/layouts/Layout.astro";
@@ -49,6 +50,14 @@ const relatedPosts = allPosts
   lang={post.data.lang}
   og={{ type: "article" }}
   publishedTime={post.data.publishedAt.toISOString()}
+  jsonLd={[
+    articleSchema(post),
+    breadcrumbSchema([
+      { name: "Home", path: "/" },
+      { name: "Posts", path: "/posts/" },
+      { name: post.data.title, path: postPath(post.id) },
+    ]),
+  ]}
 >
   <main class="mx-auto flex w-full max-w-4xl flex-col gap-8">
     <nav aria-label="Back to posts">

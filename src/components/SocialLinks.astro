@@ -10,18 +10,20 @@ import presentation from "@/data/presentation";
         <Link href={social.link} label={social.label} />
       </li>
 
-      {presentation.socials.length - 1 !== index && <li>/</li>}
+      {presentation.socials.length - 1 !== index && (
+        <li aria-hidden="true">/</li>
+      )}
     </>
   ))}
-  <li>/</li>
+  <li aria-hidden="true">/</li>
   <li>
     <a
       href="/rss.xml"
       target="_self"
+      aria-label="RSS feed"
       class="hover:text-text-primary cursor-pointer"
     >
       RSS
-      <span class="sr-only">RSS Feed</span>
     </a>
   </li>
 </ul>

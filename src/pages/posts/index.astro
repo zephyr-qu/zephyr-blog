@@ -1,49 +1,32 @@
 ---
 import Layout from "@/layouts/Layout.astro";
-import PostListItem from "@/components/PostListItem.astro";
-import Pagination from "@/components/Pagination.astro";
-import {
-  getPublishedPosts,
-  countPostPages,
-  POSTS_PER_PAGE,
-} from "@/utils/posts";
+import PostList from "@/components/PostList.astro";
+import { getPublishedPosts } from "@/utils/posts";
+import { getPostPage } from "@/utils/pagination";
+import { SITE_TITLE } from "@/data/config";
+import { breadcrumbSchema, collectionPageSchema } from "@/utils/seo";
 
 const allPosts = await getPublishedPosts();
-const featuredPosts = allPosts.filter((post) => post.data.isFeatured);
-const regularPosts = allPosts.filter((post) => !post.data.isFeatured);
-const totalPages = countPostPages(allPosts);
-const posts = regularPosts.slice(0, POSTS_PER_PAGE);
+const { posts, featured, totalPages } = getPostPage(allPosts, 1);
+const pageDescription = `All ${allPosts.length} posts on ${SITE_TITLE} — notes on code, craft and shipping.`;
 ---
 
-<Layout title="Posts">
+<Layout
+  title="Posts"
+  description={pageDescription}
+  jsonLd={[
+    collectionPageSchema({
+      name: "Posts",
+      description: pageDescription,
+      path: "/posts/",
+    }),
+    breadcrumbSchema([
+      { name: "Home", path: "/" },
+      { name: "Posts", path: "/posts/" },
+    ]),
+  ]}
+>
   <main class="flex flex-col gap-20">
-    <h1
-      class="font-heading text-2xl text-text-primary"
-      style="view-transition-name: page-heading"
-    >
-      Posts
-    </h1>
-
-    <article
-      class="flex flex-col gap-4"
-      style="view-transition-name: post-list"
-    >
-      {featuredPosts.length > 0 && (
-        <>
-          <div class="flex flex-col gap-4">
-            {featuredPosts.map((post) => (
-              <PostListItem {post} featured />
-            ))}
-          </div>
-          <div class="border-t border-border/50"></div>
-        </>
-      )}
-
-      {posts.map((post) => (
-        <PostListItem {post} />
-      ))}
-    </article>
-
-    <Pagination currentPage={1} totalPages={totalPages} />
+    <PostList {posts} {featured} currentPage={1} {totalPages} />
   </main>
 </Layout>

@@ -51,9 +51,15 @@ const { toc } = Astro.props;
       </button>
     </nav>
 
-    <div class="toc-overlay" id="toc-overlay"></div>
+    <div class="toc-overlay" id="toc-overlay" aria-hidden="true"></div>
 
-    <button class="toc-fab" id="toc-open" aria-label="Open table of contents">
+    <button
+      class="toc-fab"
+      id="toc-open"
+      aria-label="Open table of contents"
+      aria-controls="toc-container"
+      aria-expanded="false"
+    >
       <svg
         width="14"
         height="14"
@@ -84,8 +90,17 @@ const { toc } = Astro.props;
      ════════════════════════════════════════════════════════════════ */
   (function () {
     var ACTIVE_OFFSET = 96;
+    /* 跟随系统「减少动态效果」：点击跳转退化为瞬移（抽屉过渡见 tailwind.css） */
+    var reduceMotionQuery = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    );
+    function prefersReducedMotion(): boolean {
+      return reduceMotionQuery.matches;
+    }
 
-    var current: { closeDrawer: () => void } = { closeDrawer: function () {} };
+    var current: {
+      closeDrawer: (restoreFocus?: boolean) => void;
+    } = { closeDrawer: function () {} };
     var dispose: (() => void) | null = null;
 
     function init() {
@@ -124,7 +139,10 @@ const { toc } = Astro.props;
         if (!targetEl) return;
         var top =
           targetEl.getBoundingClientRect().top + window.scrollY - ACTIVE_OFFSET;
-        window.scrollTo({ top: top, behavior: "smooth" });
+        window.scrollTo({
+          top: top,
+          behavior: prefersReducedMotion() ? "auto" : "smooth",
+        });
         // 只改 URL，不新增历史条目，且必须把 Astro 写入的 state 原样传回去：
         // replaceState(null, ...) 会抹掉 ClientRouter 的 {index} 状态。
         history.replaceState(history.state, "", href);
@@ -146,15 +164,19 @@ const { toc } = Astro.props;
           var h = headings[i];
           if (h && h.getBoundingClientRect().top <= ACTIVE_OFFSET) return h.id;
         }
-        return null;
+        // 还没滚到第一个标题时落在第一节：否则文章顶部整条刻度的标题全不显示，
+        // 导航看起来就是一排没有任何文字的短线。
+        var first = headings[0];
+        return first ? first.id : null;
       }
 
       function setActive(id: string | null) {
         links.forEach(function (link: HTMLElement) {
-          link.classList.toggle(
-            "active",
-            id != null && link.getAttribute("href") === "#" + id,
-          );
+          var isActive = id != null && link.getAttribute("href") === "#" + id;
+          link.classList.toggle("active", isActive);
+          // 高亮不能只靠颜色：读屏也要知道当前在哪一节
+          if (isActive) link.setAttribute("aria-current", "location");
+          else link.removeAttribute("aria-current");
         });
       }
 
@@ -176,18 +198,44 @@ const { toc } = Astro.props;
         if (!overlay) return;
         container!.classList.add("is-open");
         overlay.classList.add("open");
+        if (openBtn) openBtn.setAttribute("aria-expanded", "true");
+        // 打开后焦点必须进入抽屉，否则 Tab 还在背后的正文里走。
+        // 不用 requestAnimationFrame：后台/受限环境里它可能整帧不触发。
+        setTimeout(focusFirstLink, 0);
       }
 
-      function closeDrawer() {
+      function focusFirstLink() {
+        if (!container!.classList.contains("is-open")) return;
+        const first = container!.querySelector<HTMLElement>(".toc-link");
+        if (!first) return;
+        first.focus();
+        if (document.activeElement === first) return;
+        // 抽屉从 hidden 切到 visible 的那一刻 focus() 可能被忽略，稍后补一次
+        setTimeout(function () {
+          if (container!.classList.contains("is-open")) first.focus();
+        }, 50);
+      }
+
+      /** restoreFocus：显式关闭时把焦点还给 FAB；点目录链接跳转时不能抢焦点 */
+      function closeDrawer(restoreFocus?: boolean) {
         if (!overlay) return;
+        var wasOpen = container!.classList.contains("is-open");
         container!.classList.remove("is-open");
         overlay.classList.remove("open");
+        if (openBtn) openBtn.setAttribute("aria-expanded", "false");
+        if (wasOpen && restoreFocus && openBtn) openBtn.focus();
       }
       current.closeDrawer = closeDrawer;
 
       if (openBtn) openBtn.addEventListener("click", openDrawer);
-      if (closeBtn) closeBtn.addEventListener("click", closeDrawer);
-      if (overlay) overlay.addEventListener("click", closeDrawer);
+      if (closeBtn)
+        closeBtn.addEventListener("click", function () {
+          closeDrawer(true);
+        });
+      if (overlay)
+        overlay.addEventListener("click", function () {
+          closeDrawer(true);
+        });
 
       dispose = function () {
         if (observer) observer.disconnect();
@@ -195,7 +243,7 @@ const { toc } = Astro.props;
     }
 
     document.addEventListener("keydown", function (e: KeyboardEvent) {
-      if (e.key === "Escape") current.closeDrawer();
+      if (e.key === "Escape") current.closeDrawer(true);
     });
     document.addEventListener("astro:page-load", init);
     init();

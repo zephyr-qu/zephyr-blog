@@ -2,12 +2,10 @@
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
-# Fonts and public images keep stable (unhashed) filenames, so they get a long
-# but finite TTL: a replacement is picked up within a month instead of never.
-# Without these rules /fonts/* falls back to revalidate-on-every-load, which
-# means re-fetching ~120KB of woff2 after a full page load.
-/fonts/*
-  Cache-Control: public, max-age=2592000
+# Public images keep stable (unhashed) filenames, so they get a long but finite
+# TTL: a replacement is picked up within a month instead of never. Fonts now go
+# through Astro's Fonts API and are emitted under /_astro/*, so the immutable
+# rule above already covers them.
 
 /diagrams/*
   Cache-Control: public, max-age=2592000

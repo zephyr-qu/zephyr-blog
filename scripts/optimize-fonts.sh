@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 重新生成 public/fonts/ 下的静态 woff2 子集。
+# 重新生成 src/assets/fonts/ 下的静态 woff2 子集（由 Astro Fonts API 引用）。
 #
 # 为什么不用 variable font：站点只用到 Open Sans 400/600/700 和 Playfair 400/600，
 # 一个 variable 文件要把 300-800 全部权重和 hinting 都打包，Open Sans 43KB /
@@ -10,22 +10,32 @@
 #   pip install fonttools brotlicffi      # brotlicffi 是 woff2 编解码需要的
 #   # pyftsubset / fonttools 命令来自 fonttools
 #
+# 这不是构建步骤：产物已提交在 src/assets/fonts/，pnpm build 不会调用本脚本。
+# Fonts API 的 local provider 只负责引用与输出，不裁字形（subsets 仅对远程
+# provider 生效），所以只在换字重 / 升级原字体 / 改码位范围时跑一次。
+#
 # 用法：bash scripts/optimize-fonts.sh <原始字体目录>
-#   原始文件按 <family>-latin.woff2 命名（已是 latin 子集），脚本输出
-#   open-sans-latin-<weight>.woff2 / playfair-display-latin-<weight>.woff2。
+#   默认取 ./fonts-src，放两个 variable 原件（fvar 完整，由脚本按字重实例化），
+#   按 <family>-latin.woff2 命名：open-sans-latin / playfair-display-latin。
+#   原件原在 public/fonts/，随 497dbfd 迁移删除，丢失时从历史恢复：
+#     git show 497dbfd^:public/fonts/open-sans-latin.woff2 > fonts-src/open-sans-latin.woff2
+#     git show 497dbfd^:public/fonts/playfair-display-latin.woff2 > fonts-src/playfair-display-latin.woff2
+#   输出 open-sans-latin-<weight>.woff2 / playfair-display-latin-<weight>.woff2，
+#   与已提交产物码位一致，字节差仅来自 fonttools 版本。
 set -euo pipefail
 
 SRC="${1:-./fonts-src}"
-OUT="$(cd "$(dirname "$0")/.." && pwd)/public/fonts"
+OUT="$(cd "$(dirname "$0")/.." && pwd)/src/assets/fonts"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-# 站点实际使用到的字重。新增字重时同步 src/styles/fonts.css。
+# 站点实际使用到的字重。新增字重时同步 astro.config.mjs 里的 fonts.weights
+# 与 options.variants。
 OPEN_SANS_WEIGHTS=(400 600 700)
 PLAYFAIR_WEIGHTS=(400 600)
 
 # 只保留排版必需的特性，去掉 rlig/vert 之类的富文本特性（可再省 1-2KB/文件）。
-FEATURES="kern,liga,calt,ccmp,mkmk,mark,mkmk"
+FEATURES="kern,liga,calt,ccmp,mkmk,mark"
 
 subset() { # <ttf> <out.woff2>
   pyftsubset "$1" \

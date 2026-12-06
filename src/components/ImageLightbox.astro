@@ -18,39 +18,55 @@
 </dialog>
 
 <script>
+  import { onPageLoad, setupOnce } from "@/scripts/pageLifecycle";
+
   // 用原生 <dialog>：Esc 关闭、背景遮罩、焦点回收都由浏览器提供，
   // 不再需要手写 overlay / keydown / body overflow / z-index。
-  (function () {
-    var win = window as Window & { __lightboxReady?: boolean };
-    if (win.__lightboxReady) return;
-    win.__lightboxReady = true;
+  function dialog() {
+    return document.getElementById("lightbox") as HTMLDialogElement | null;
+  }
 
-    function dialog() {
-      return document.getElementById("lightbox") as HTMLDialogElement | null;
-    }
+  function openLightbox(src: string, alt: string) {
+    var dlg = dialog();
+    var img = document.getElementById(
+      "lightbox-img",
+    ) as HTMLImageElement | null;
+    if (!dlg || !img || typeof dlg.showModal !== "function") return;
+    img.src = src;
+    // 放大图沿用原图的 alt，否则打开灯箱后读屏什么也拿不到
+    img.alt = alt;
+    if (!dlg.open) dlg.showModal();
+  }
 
-    function openLightbox(src: string) {
-      var dlg = dialog();
-      var img = document.getElementById(
-        "lightbox-img",
-      ) as HTMLImageElement | null;
-      if (!dlg || !img || typeof dlg.showModal !== "function") return;
-      img.src = src;
-      if (!dlg.open) dlg.showModal();
-    }
+  function bindImages() {
+    document
+      .querySelectorAll<HTMLImageElement>(".post img")
+      .forEach(function (img) {
+        if (img.dataset.lbBound) return;
+        img.dataset.lbBound = "true";
+        // 图片在这里是可点开的控件：必须能 Tab 到、能用 Enter/Space 触发
+        img.tabIndex = 0;
+        img.setAttribute("role", "button");
+        img.setAttribute(
+          "aria-label",
+          img.alt ? img.alt + " (open larger image)" : "Open larger image",
+        );
 
-    function bindImages() {
-      document
-        .querySelectorAll<HTMLImageElement>(".post img")
-        .forEach(function (img) {
-          if (img.dataset.lbBound) return;
-          img.dataset.lbBound = "true";
-          img.addEventListener("click", function () {
-            openLightbox(img.src);
-          });
+        function open() {
+          openLightbox(img.src, img.alt);
+        }
+
+        img.addEventListener("click", open);
+        img.addEventListener("keydown", function (e: KeyboardEvent) {
+          if (e.key !== "Enter" && e.key !== " ") return;
+          e.preventDefault();
+          open();
         });
-    }
+      });
+  }
 
+  /* 图片是每次导航后新渲染的，绑定挂在 page-load 上；document 级监听只装一次 */
+  setupOnce("lightbox", function () {
     // 点背景（target 就是 dialog 本身）或关闭按钮时关闭。
     document.addEventListener("click", function (e) {
       var target = e.target;
@@ -60,9 +76,8 @@
       if (target === dlg || target.closest(".lightbox-close")) dlg.close();
     });
 
-    bindImages();
-    document.addEventListener("astro:page-load", bindImages);
-  })();
+    onPageLoad(bindImages);
+  });
 </script>
 
 <style>

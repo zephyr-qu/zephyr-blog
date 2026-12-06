@@ -43,3 +43,5 @@ Desktop.ini
 # macOS-specific files
 .DS_Store
 .local/agent-work/
+/fonts-src/
+/astro.winc-project

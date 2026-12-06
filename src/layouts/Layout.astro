@@ -5,9 +5,10 @@ import BlurCircle from "@/components/shared/BlurCircle.astro";
 import theme from "@/data/theme";
 import SEOTags from "@/components/seo/SEOTags.astro";
 import type { HeadTags } from "@/utils/types/HeadTags";
-import ClientRouter from "astro/components/ClientRouter.astro";
+import { ClientRouter } from "astro:transitions";
 import CodeBlock from "@/components/CodeBlock.astro";
 import ImageLightbox from "@/components/ImageLightbox.astro";
+import { Font } from "astro:assets";
 
 import "@/styles/tailwind.css";
 import "@/styles/post.css";
@@ -21,20 +22,8 @@ const headTags = Astro.props;
 <html lang={headTags.lang ?? "en"}>
   <head>
     <SEOTags {...headTags} />
-    <link
-      rel="preload"
-      href="/fonts/open-sans-latin-400.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <link
-      rel="preload"
-      href="/fonts/playfair-display-latin-400.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
+    <Font cssVariable="--font-open-sans" preload={[{ weight: 400 }]} />
+    <Font cssVariable="--font-playfair" preload={[{ weight: 400 }]} />
     <ClientRouter />
     <script is:inline>
       (function () {
@@ -83,13 +72,23 @@ const headTags = Astro.props;
     <ImageLightbox />
 
     <script>
-      (function () {
-        // ClientRouter 每次客户端导航都会重新执行这段内联脚本，而 document 一直
-        // 存活：document 级监听只注册一次，否则点一次主题按钮会 toggle 两次＝没反应。
-        // 其余交互（返回顶部、图片灯箱）已各自收回组件内部。
-        var win = window as Window & { __layoutScriptReady?: boolean };
-        if (win.__layoutScriptReady) return;
-        win.__layoutScriptReady = true;
+      import { onPageLoad, setupOnce } from "@/scripts/pageLifecycle";
+
+      // document 级监听只装一次：否则点一次主题按钮会 toggle 两次＝没反应。
+      setupOnce("themeToggle", function () {
+        // 按钮标签要说明「按下去会发生什么」，静态的 "Switch theme" 对读屏没有信息量
+        function syncToggleLabel() {
+          var btn = document.getElementById("theme-toggle");
+          if (!btn) return;
+          var isLight = document.documentElement.classList.contains("light");
+          btn.setAttribute(
+            "aria-label",
+            isLight ? "Switch to dark theme" : "Switch to light theme",
+          );
+        }
+
+        // ClientRouter 换页后按钮是新节点，标签得重刷
+        onPageLoad(syncToggleLabel);
 
         /* ── Theme toggle ── */
         document.addEventListener("click", function (e) {
@@ -127,11 +126,12 @@ const headTags = Astro.props;
           document.documentElement.classList.add("theme-transitioning");
           var isLight = document.documentElement.classList.toggle("light");
           localStorage.setItem("theme", isLight ? "light" : "dark");
+          syncToggleLabel();
           setTimeout(function () {
             document.documentElement.classList.remove("theme-transitioning");
           }, 500);
         });
-      })();
+      });
     </script>
     <CodeBlock />
   </body>

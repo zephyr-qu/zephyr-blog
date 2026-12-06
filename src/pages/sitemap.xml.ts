@@ -1,6 +1,7 @@
-import { SITE_URL } from "../data/config";
-import { getPublishedPosts, countPostPages, collectTags } from "../utils/posts";
-import { postPath, tagPath } from "../utils/paths";
+import { SITE_URL } from "@/data/config";
+import { getPublishedPosts, collectTags } from "@/utils/posts";
+import { countPostPages } from "@/utils/pagination";
+import { postPath, tagPath } from "@/utils/paths";
 
 type Entry = Awaited<ReturnType<typeof getPublishedPosts>>[number];
 
@@ -22,8 +23,9 @@ function escapeXml(value: string): string {
 /**
  * sitemap：首页、文章列表、每篇文章、分页页、标签索引与每个标签页。
  *
- * 分页数量、标签集合、文章过滤都从 utils/posts 推导，和真实页面同源 —— 此前这里
- * 的条件各写一份，导致 /tags/* 和 /posts/page/N/ 明明是可索引页面却不在 sitemap 里。
+ * 分页数量来自 utils/pagination，文章与标签来自 utils/posts，和真实页面同源
+ * —— 此前这里的条件各写一份，导致 /tags/* 和 /posts/page/N/ 明明是可索引页面
+ * 却不在 sitemap 里。
  * 路径也统一走 utils/paths，保证和页面内链、canonical 完全一致。
  */
 export async function GET() {

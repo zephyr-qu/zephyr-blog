@@ -1,0 +1,79 @@
+---
+/**
+ * 首页问候语末尾的小手。
+ *
+ * 原先这里是一个 👋 emoji：颜色、字重、基线全由系统 emoji 字体决定，
+ * 和 Playfair 标题并排时风格是断开的（不同系统还会长得完全不一样）。
+ * 站内图标都是描边 + 圆头的线性风格（见 shared/ArrowUpRight.astro），
+ * 所以换成同语汇的 24×24 线性手形，路径取自 Lucide（ISC）。
+ *
+ * 尺寸/颜色由调用方用 class 传入，组件只负责波形动效。
+ */
+type Props = {
+  class?: string;
+};
+
+const { class: className } = Astro.props;
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  focusable="false"
+  class:list={["wave-hand", className]}
+>
+  <path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"></path>
+  <path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"></path>
+  <path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"></path>
+  <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"></path>
+</svg>
+
+<style>
+  /* 手腕在 24×24 视口的底部偏中，绕它摆：像挥手，而不是整只手在平移 */
+  .wave-hand {
+    transform-origin: 50% 88%;
+    animation: wave-hand-tilt 5s ease-in-out infinite;
+  }
+
+  /* 前 55% 摆几下，后 45% 停下来——一直不间断地晃会抢标题的注意力 */
+  @keyframes wave-hand-tilt {
+    0%,
+    62%,
+    100% {
+      transform: rotate(0deg);
+    }
+    6% {
+      transform: rotate(15deg);
+    }
+    14% {
+      transform: rotate(-7deg);
+    }
+    22% {
+      transform: rotate(12deg);
+    }
+    30% {
+      transform: rotate(-5deg);
+    }
+    38% {
+      transform: rotate(8deg);
+    }
+    46% {
+      transform: rotate(-2deg);
+    }
+    54% {
+      transform: rotate(3deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wave-hand {
+      animation: none;
+    }
+  }
+</style>

@@ -1,0 +1,47 @@
+/**
+ * 列表分页。置顶文章不参与分页切片：它们固定出现在 `/posts/` 顶部，
+ * 剩下的文章按发布时间顺序每页 `POSTS_PER_PAGE` 篇。
+ *
+ * 这里是这条规则唯一的实现。此前 `/posts/`、`/posts/page/N/`、`sitemap` 各自
+ * 重算一遍「哪些文章进分页」，改一处就得记得改另外两处，且没有任何东西会在
+ * 漏改时报错。
+ */
+
+/** 列表页每页文章数（列表首页与 /posts/page/N/ 共用）。 */
+export const POSTS_PER_PAGE = 3;
+
+/** 分页只关心「是否置顶」，用最小结构接住 CollectionEntry<"posts">。 */
+type Pageable = { data: { isFeatured: boolean } };
+
+/**
+ * 分页页总数（不含 `/posts/` 本身）。0 篇时为 0 —— sitemap 依赖这个语义
+ * 推导「还要额外生成几页」（totalPages - 1）。
+ */
+export function countPostPages(posts: readonly Pageable[]): number {
+  const regularCount = posts.filter((post) => !post.data.isFeatured).length;
+  return Math.ceil(regularCount / POSTS_PER_PAGE);
+}
+
+/**
+ * 取第 `currentPage` 页：置顶只在第一页返回，正文是该页的非置顶文章。
+ *
+ * `currentPage` 非有限或小于 1 时按第一页处理：路由参数缺失会传进 NaN，
+ * 放任它切片会静默产出空页面。
+ */
+export function getPostPage<T extends Pageable>(
+  posts: readonly T[],
+  currentPage: number,
+) {
+  const page =
+    Number.isFinite(currentPage) && currentPage >= 1 ? currentPage : 1;
+  const regular = posts.filter((post) => !post.data.isFeatured);
+  const start = (page - 1) * POSTS_PER_PAGE;
+
+  return {
+    currentPage: page,
+    /* 第一页永远存在，即使一篇都没有：空站也要渲染 "No posts yet" */
+    totalPages: Math.max(1, countPostPages(posts)),
+    featured: page === 1 ? posts.filter((post) => post.data.isFeatured) : [],
+    posts: regular.slice(start, start + POSTS_PER_PAGE),
+  };
+}
