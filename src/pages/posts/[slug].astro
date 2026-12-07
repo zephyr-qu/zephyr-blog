@@ -1,13 +1,14 @@
 ---
-import { getPublishedPosts } from "@/utils/posts";
-import { postPath, tagPath } from "@/utils/paths";
+import { getPublishedPosts, getRelatedPosts } from "@/utils/posts";
+import { postPath, postsIndexPath, tagPath } from "@/utils/paths";
 import { articleSchema, breadcrumbSchema } from "@/utils/seo";
 import type { CollectionEntry } from "astro:content";
 import { render } from "astro:content";
 import Layout from "@/layouts/Layout.astro";
 import formatDate from "@/utils/formatDate";
 import { getReadTime } from "@/utils/readTime";
-import TableOfContents from "@/components/TableOfContents.astro";
+import TocDrawer from "@/components/TocDrawer.astro";
+import TocSidebar from "@/components/TocSidebar.astro";
 import RelatedPosts from "@/components/RelatedPosts.astro";
 
 export async function getStaticPaths() {
@@ -15,33 +16,21 @@ export async function getStaticPaths() {
 
   return posts.map((post) => ({
     params: { slug: post.id },
-    props: { post },
+    props: { post, relatedPosts: getRelatedPosts(posts, post) },
   }));
 }
 
 type Props = {
   post: CollectionEntry<"posts">;
+  relatedPosts: CollectionEntry<"posts">[];
 };
 
-const { post } = Astro.props;
+const { post, relatedPosts } = Astro.props;
 
 // 静态构建下 props 一定存在：草稿和未来文章都不会进入 getStaticPaths。
 const { Content, headings } = await render(post);
 
 const toc = (headings ?? []).filter((h) => h.depth === 2 || h.depth === 3);
-
-const allPosts = await getPublishedPosts();
-
-// Related posts: up to 3 posts sharing at least one tag, excluding current
-const relatedPosts = allPosts
-  .filter((p) => {
-    if (p.id === post.id) return false;
-    const sharedTags = (p.data.tags ?? []).filter((t) =>
-      (post.data.tags ?? []).includes(t),
-    );
-    return sharedTags.length > 0;
-  })
-  .slice(0, 3);
 ---
 
 <Layout
@@ -54,72 +43,77 @@ const relatedPosts = allPosts
     articleSchema(post),
     breadcrumbSchema([
       { name: "Home", path: "/" },
-      { name: "Posts", path: "/posts/" },
+      { name: "Posts", path: postsIndexPath() },
       { name: post.data.title, path: postPath(post.id) },
     ]),
   ]}
 >
-  <main class="mx-auto flex w-full max-w-4xl flex-col gap-8">
-    <nav aria-label="Back to posts">
-      <a
-        href="/posts/"
-        class="group inline-flex items-center gap-1.5 py-1.5 text-sm text-text-secondary transition-colors hover:text-text-primary"
-      >
-        <svg
-          width="14"
-          height="14"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.5"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          class="transition-transform duration-200 group-hover:-translate-x-0.5"
+  <div class="article-layout">
+    <TocSidebar toc={toc} />
+    <div class="article-body">
+      <nav aria-label="Back to posts">
+        <a
+          href={postsIndexPath()}
+          class="group inline-flex items-center gap-1.5 py-1.5 text-sm text-text-secondary transition-colors hover:text-text-primary"
         >
-          <line x1="5" y1="12" x2="19" y2="12" />
-          <polyline points="12,5 5,12 12,19" />
-        </svg>
-        <span>Back to Posts</span>
-      </a>
-    </nav>
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="transition-transform duration-200 group-hover:-translate-x-0.5"
+          >
+            <line x1="5" y1="12" x2="19" y2="12" />
+            <polyline points="12,5 5,12 12,19" />
+          </svg>
+          <span>Back to Posts</span>
+        </a>
+      </nav>
 
-    <header role="presentation" class="flex flex-col gap-3">
-      <h1 class="font-heading text-3xl text-text-primary">{post.data.title}</h1>
+      <header role="presentation" class="flex flex-col gap-3">
+        <h1 class="font-heading text-3xl text-text-primary">
+          {post.data.title}
+        </h1>
 
-      <div class="flex flex-row flex-wrap items-center gap-2 text-sm text-text-secondary">
-        <time datetime={post.data.publishedAt.toISOString()}>
-          {formatDate(post.data.publishedAt)}
-        </time>
-        <span aria-hidden="true">·</span>
-        <span>{getReadTime(post.body ?? "")}</span>
-        {post.data.tags?.length > 0 && (
-          <>
-            <span aria-hidden="true">/</span>
-            <ul role="list" class="flex flex-row flex-wrap gap-2">
-              {post.data.tags.map((tag) => (
-                <li>
-                  <a
-                    href={tagPath(tag)}
-                    class="rounded-md bg-surface-code px-2 py-1 text-xs text-text-secondary transition-colors hover:bg-surface hover:text-text-primary"
-                  >
-                    {tag}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-      </div>
+        <div class="flex flex-row flex-wrap items-center gap-2 text-sm text-text-secondary">
+          <time datetime={post.data.publishedAt.toISOString()}>
+            {formatDate(post.data.publishedAt)}
+          </time>
+          <span aria-hidden="true">·</span>
+          <span>{getReadTime(post.body ?? "")}</span>
+          {post.data.tags?.length > 0 && (
+            <>
+              <span aria-hidden="true">/</span>
+              <ul role="list" class="flex flex-row flex-wrap gap-2">
+                {post.data.tags.map((tag) => (
+                  <li>
+                    <a
+                      href={tagPath(tag)}
+                      class="rounded-md bg-surface-code px-2 py-1 text-xs text-text-secondary transition-colors hover:bg-surface hover:text-text-primary"
+                    >
+                      {tag}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
 
-      <p class="italic text-text-secondary">{post.data.description}</p>
-    </header>
+        <p class="italic text-text-secondary">{post.data.description}</p>
+      </header>
 
-    <article class="post flex flex-col gap-4">
-      <Content />
-    </article>
+      <article class="post flex flex-col gap-4">
+        <Content />
+      </article>
 
-    <RelatedPosts posts={relatedPosts} />
-  </main>
+      <RelatedPosts posts={relatedPosts} />
+    </div>
+  </div>
 
-  <TableOfContents toc={toc} />
+  <TocDrawer toc={toc} slot="overlays" />
 </Layout>

@@ -1,3 +1,7 @@
+/* 文章正文排版。由 index.css 引入（顺序在 layout/toc 之前）。
+   注意：这个文件里不能用 @variant / @custom-variant——Tailwind 不把它当
+   自己的模块解析，写了会直接构建报错；需要断点的规则请放到 layout.css
+   或 toc.css。 */
 .post p {
   line-height: 1.75rem;
 }
@@ -66,14 +70,6 @@
 
 /* 窄屏下宽表格（列多或单元格内容长）改为横向滚动，
    正常情况下 min-content 小于容器宽度，表格仍是满宽 100% */
-@media (max-width: 767px) {
-  .post table {
-    display: block;
-    overflow-x: auto;
-    overflow-y: hidden;
-  }
-}
-
 .post th,
 .post td {
   padding: 0.5rem 1rem;

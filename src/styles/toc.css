@@ -1,150 +1,20 @@
-@import "tailwindcss";
-
-@custom-variant light (&:where(.light &));
-
-@theme {
-  --color-surface: var(--surface);
-  --color-surface-secondary: var(--surface-secondary);
-  --color-surface-code: var(--surface-code);
-  --color-text-primary: var(--text-primary);
-  --color-text-secondary: var(--text-secondary);
-  --color-border: var(--border-color);
-  --color-border-hover: var(--border-hover);
-  --color-arrow: var(--arrow);
-  --font-heading: var(--font-playfair);
-  --font-body: var(--font-open-sans);
-  /* Tailwind v4: 覆盖 --font-sans 才会真正作用到 body（v4 的 preflight 走
-     --default-font-family → --font-sans）。之前的 fontFamily.sans 写在
-     tailwind.config.cjs 里，v4 不会自动加载 JS 配置，所以从未生效。 */
-  --font-sans: var(--font-open-sans);
-}
-
-:root {
-  --surface: oklch(0.13 0.006 55);
-  --surface-secondary: oklch(0.18 0.008 55);
-  --surface-code: oklch(0.23 0.008 55);
-  --text-primary: oklch(0.93 0.004 70);
-  --text-secondary: oklch(0.62 0.008 60);
-  --border-color: oklch(0.28 0.008 55);
-  --border-hover: oklch(0.45 0.01 55);
-  --arrow: oklch(0.55 0.01 55);
-}
-
-.light {
-  --surface: oklch(0.985 0.006 85);
-  --surface-secondary: oklch(0.96 0.008 85);
-  --surface-code: oklch(0.93 0.007 85);
-  --text-primary: oklch(0.15 0.012 45);
-  --text-secondary: oklch(0.45 0.01 45);
-  --border-color: oklch(0.85 0.01 70);
-  --border-hover: oklch(0.7 0.015 60);
-  --arrow: oklch(0.4 0.015 50);
-}
-
-.theme-transitioning,
-.theme-transitioning * {
-  transition:
-    background-color 0.5s ease,
-    color 0.5s ease,
-    border-color 0.5s ease,
-    box-shadow 0.5s ease !important;
-}
-
-/* ── View Transitions (ClientRouter) ── */
-@keyframes vt-fade-out {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
-}
-
-@keyframes vt-fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-/* Root crossfade: old page leaves fast, new page lands right after */
-::view-transition-old(root) {
-  animation: 120ms ease-out both vt-fade-out;
-}
-
-::view-transition-new(root) {
-  animation: 200ms ease-out 40ms both vt-fade-in;
-}
-
-/* Page heading moves between layouts, so fade only — no slide */
-::view-transition-old(page-heading) {
-  animation: 120ms ease-out both vt-fade-out;
-}
-
-::view-transition-new(page-heading) {
-  animation: 160ms ease-out both vt-fade-in;
-}
-
-/* Post list: short direction cue */
-@keyframes post-list-old {
-  from {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  to {
-    opacity: 0;
-    transform: translateY(-12px);
-  }
-}
-
-@keyframes post-list-new {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-::view-transition-old(post-list) {
-  animation: 200ms cubic-bezier(0.22, 1, 0.36, 1) both post-list-old;
-}
-
-::view-transition-new(post-list) {
-  animation: 200ms cubic-bezier(0.22, 1, 0.36, 1) both post-list-new;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(root),
-  ::view-transition-new(root),
-  ::view-transition-old(page-heading),
-  ::view-transition-new(page-heading),
-  ::view-transition-old(post-list),
-  ::view-transition-new(post-list) {
-    animation-duration: 1ms !important;
-  }
-}
-
-.toc-container {
-  width: 12rem;
-  position: fixed;
+.toc-sidebar {
+  width: var(--toc-width);
+  /* sticky 而不是 fixed：目录是 grid 左列，滚动时贴住视口，文章读完自动停下 */
+  position: sticky;
   top: 10rem;
-  /* 与正文左对齐再左移 208px。以前是 JS 读 main.getBoundingClientRect()
-     现算再写 inline left（每次 resize 量一次布局），现在纯 CSS 表达：
-     正文 max-w 872px 居中 + md 内边距 40px，208px 是侧栏间距。 */
-  left: max(8px, calc(50% - 604px));
-  z-index: 10;
+  align-self: start;
   display: none;
   padding-left: 0;
 }
 
-@media (min-width: 1024px) {
-  .toc-container {
+@variant md {
+  /* 矮屏 + 长文：目录自己滚，否则底部条目一直落在视口外、也滚不到 */
+  .toc-sidebar {
     display: block;
+    max-height: calc(100dvh - 12rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 }
 .toc-label {
@@ -287,17 +157,35 @@
   border-color: var(--border-hover);
 }
 
-/* ── Mobile：打开目录的浮动按钮（宽屏隐藏） ── */
-.toc-fab {
+/* ── 浮动按钮栈：抽屉浮窗与「回到顶部」共用一列，位置由栈决定 ──
+   按钮自己不再算 bottom/right，加第三个按钮只需往栈里塞。 */
+.fab-stack {
   position: fixed;
-  bottom: 1.25rem;
-  left: 1.25rem;
-  z-index: 30;
+  inset-inline-end: 1.25rem;
+  bottom: calc(1.25rem + env(safe-area-inset-bottom));
+  z-index: 60; /* 抽屉与遮罩都在栈内，层级要高过页头 */
+  display: flex;
+  flex-direction: column-reverse; /* DOM 顺序里靠前的贴底 */
+  align-items: center;
+  gap: 0.75rem;
+}
+.fab-stack > button {
+  position: static;
+}
+@variant md {
+  .fab-stack {
+    inset-inline-end: 2rem;
+    bottom: calc(2rem + env(safe-area-inset-bottom));
+  }
+}
+
+.toc-fab {
+  /* 尺寸与外观；位置交给 .fab-stack */
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 2.25rem;
-  height: 2.25rem;
+  width: 2.75rem;
+  height: 2.75rem;
   border-radius: 0.5rem;
   border: 1px solid var(--border-color);
   background-color: var(--surface);
@@ -314,23 +202,32 @@
   border-color: var(--border-hover);
 }
 
-@media (min-width: 1024px) {
-  .toc-fab {
+@variant md {
+  /* 宽屏：抽屉形态整体退场，改由流内 .toc-sidebar 承担 */
+  .toc-fab,
+  .toc-drawer,
+  .toc-overlay {
     display: none;
   }
 }
 
-/* ── Mobile：同一份目录就是左侧抽屉（桌面形态见上方 .toc-container） ── */
-@media (max-width: 1023px) {
-  .toc-container {
+/* ── 窄屏：目录变成左侧抽屉（桌面形态见上方 .toc-sidebar） ── */
+@variant below-md {
+  .toc-drawer {
+    position: fixed;
     display: flex;
     flex-direction: column;
+    /* 顶部对齐、高度跟动态视口：iOS 工具栏伸缩时 bottom: 0 会被裁掉一段 */
     top: 0;
-    left: 0;
-    bottom: 0;
-    width: 280px;
+    height: 100vh;
+    height: 100dvh;
+    /* 逻辑属性：将来做 RTL 时抽屉自动换边 */
+    inset-inline-start: 0;
+    width: min(17.5rem, 80vw);
     max-width: 80vw;
+    /* 安全区：刘海和 home 指示条不许压住标题与最后一项 */
     padding: 0;
+    padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
     z-index: 50;
     background-color: var(--surface);
     border-right: 1px solid var(--border-color);
@@ -346,14 +243,14 @@
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
   }
-  .toc-container.is-open {
+  .toc-drawer.is-open {
     transform: translateX(0);
     visibility: visible;
     transition:
       transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
       visibility 0s;
   }
-  .toc-container .toc-label {
+  .toc-drawer .toc-label {
     margin: 0;
     padding: 1.75rem 1.25rem 1rem;
     border-bottom: 1px solid var(--border-color);
@@ -365,11 +262,11 @@
     color: var(--text-primary);
     opacity: 1;
   }
-  .toc-container .toc-list {
+  .toc-drawer .toc-list {
     padding: 0.75rem 0 1.5rem;
   }
   /* 桌面是「刻度 + 悬浮文字」，抽屉里还原成可读可点的列表 */
-  .toc-container .toc-link {
+  .toc-drawer .toc-link {
     height: auto;
     min-height: 0;
     padding: 0.625rem 1.25rem;
@@ -383,22 +280,22 @@
     text-overflow: clip;
     transition: all 0.2s ease;
   }
-  .toc-container .toc-link::before,
-  .toc-container .toc-link::after {
+  .toc-drawer .toc-link::before,
+  .toc-drawer .toc-link::after {
     content: none;
     display: none;
   }
-  .toc-container .toc-level-3 .toc-link {
+  .toc-drawer .toc-level-3 .toc-link {
     padding-left: 2.25rem;
     font-size: 0.8125rem;
   }
-  .toc-container .toc-link:hover,
-  .toc-container .toc-link.active {
+  .toc-drawer .toc-link:hover,
+  .toc-drawer .toc-link.active {
     color: var(--text-primary);
     background-color: var(--surface-secondary);
     border-left-color: var(--border-hover);
   }
-  .toc-container .toc-link.active {
+  .toc-drawer .toc-link.active {
     border-left-color: oklch(0.55 0.18 35);
   }
   .toc-close {
@@ -406,22 +303,23 @@
   }
 }
 
-/* 抽屉打开时锁住页面滚动（移动端限定：宽屏回落成侧栏时不该锁） */
-@media (max-width: 1023px) {
-  html:has(.toc-container.is-open) {
+/* 抽屉打开时锁住页面滚动（窄屏限定：宽屏回落成侧栏时不该锁）。
+   纯 CSS：html 里存在 .is-open 的抽屉就锁，不需要 JS 参与。 */
+@variant below-md {
+  html:has(.toc-drawer.is-open) {
     overflow: hidden;
   }
 }
 
 /* 系统开启「减少动态效果」时：抽屉、遮罩、刻度文字全部瞬变。
-   （点击跳转的平滑滚动由 TableOfContents 里的 prefersReducedMotion() 处理） */
+   （点击跳转的平滑滚动由 scripts/toc.ts 里的 prefersReducedMotion() 处理） */
 @media (prefers-reduced-motion: reduce) {
-  .toc-container,
-  .toc-container.is-open,
+  .toc-drawer,
+  .toc-drawer.is-open,
   .toc-overlay,
-  .toc-container .toc-link,
-  .toc-container .toc-link::before,
-  .toc-container .toc-link::after {
+  .toc-drawer .toc-link,
+  .toc-drawer .toc-link::before,
+  .toc-drawer .toc-link::after {
     transition: none;
   }
 }

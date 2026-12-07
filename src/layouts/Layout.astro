@@ -8,131 +8,47 @@ import type { HeadTags } from "@/utils/types/HeadTags";
 import { ClientRouter } from "astro:transitions";
 import CodeBlock from "@/components/CodeBlock.astro";
 import ImageLightbox from "@/components/ImageLightbox.astro";
+import ThemeController from "@/components/ThemeController.astro";
 import { Font } from "astro:assets";
+import { SITE_LANG } from "@/data/config";
 
-import "@/styles/tailwind.css";
-import "@/styles/post.css";
+// 单一入口，内部按 tokens / transitions / post / layout / toc 分层 @import
+import "@/styles/index.css";
 
-export type Props = HeadTags;
+export type Props = HeadTags & {
+  /** 页内竖向间距：主内容各块之间。默认 5rem（原 gap-20）。 */
+  gap?: string;
+};
 
-const headTags = Astro.props;
+const { gap = "5rem", ...headTags } = Astro.props;
 ---
 
 <!doctype html>
-<html lang={headTags.lang ?? "en"}>
+<html lang={headTags.lang ?? SITE_LANG}>
   <head>
     <SEOTags {...headTags} />
     <Font cssVariable="--font-open-sans" preload={[{ weight: 400 }]} />
     <Font cssVariable="--font-playfair" preload={[{ weight: 400 }]} />
     <ClientRouter />
-    <script is:inline>
-      (function () {
-        function applyTheme() {
-          var theme = localStorage.getItem("theme");
-          if (
-            theme === "light" ||
-            (!theme &&
-              window.matchMedia("(prefers-color-scheme: light)").matches)
-          ) {
-            document.documentElement.classList.add("light");
-          } else {
-            document.documentElement.classList.remove("light");
-          }
-        }
-
-        // Apply immediately on first load (before first paint — prevents FOUC)
-        applyTheme();
-
-        // View Transitions strip .light from <html> during swap
-        // Intercept before-swap to preserve the theme class on the incoming document
-        document.addEventListener("astro:before-swap", function (e) {
-          var isLight = document.documentElement.classList.contains("light");
-          var newDoc = e.newDocument;
-          if (newDoc) {
-            if (isLight) {
-              newDoc.documentElement.classList.add("light");
-            } else {
-              newDoc.documentElement.classList.remove("light");
-            }
-          }
-        });
-
-        // Safety net: re-apply after page load
-        document.addEventListener("astro:page-load", applyTheme);
-      })();
-    </script>
+    <ThemeController />
   </head>
-  <body class="mx-auto flex min-h-dvh max-w-[872px] flex-col gap-9 bg-surface px-5 py-8 md:px-10 text-sm text-text-secondary md:gap-20 md:py-16">
+  <body class="flex min-h-dvh flex-col items-center gap-9 bg-surface px-5 py-8 text-sm text-text-secondary md:px-10 md:gap-20 md:py-16">
     <Header />
     <BlurCircle position="top" color={theme.blur.top} />
     <BlurCircle position="bottom" color={theme.blur.bottom} />
-    <slot />
-    <BackToTop />
+    <main class="page-frame page-column" style={`--page-gap:${gap}`}>
+      <slot />
+    </main>
+    <!--
+      覆盖层与浮动按钮共用一个栈：位置由 .fab-stack 决定，
+      按钮自己不再算 bottom/right；栈在页框之外，fixed 不受页框包含块影响。
+    -->
+    <div class="fab-stack">
+      <BackToTop />
+      <slot name="overlays" />
+    </div>
 
     <ImageLightbox />
-
-    <script>
-      import { onPageLoad, setupOnce } from "@/scripts/pageLifecycle";
-
-      // document 级监听只装一次：否则点一次主题按钮会 toggle 两次＝没反应。
-      setupOnce("themeToggle", function () {
-        // 按钮标签要说明「按下去会发生什么」，静态的 "Switch theme" 对读屏没有信息量
-        function syncToggleLabel() {
-          var btn = document.getElementById("theme-toggle");
-          if (!btn) return;
-          var isLight = document.documentElement.classList.contains("light");
-          btn.setAttribute(
-            "aria-label",
-            isLight ? "Switch to dark theme" : "Switch to light theme",
-          );
-        }
-
-        // ClientRouter 换页后按钮是新节点，标签得重刷
-        onPageLoad(syncToggleLabel);
-
-        /* ── Theme toggle ── */
-        document.addEventListener("click", function (e) {
-          var target = e.target;
-          if (!target || !(target instanceof Element)) return;
-          var toggle = target.closest("#theme-toggle");
-          if (!toggle) return;
-
-          var rect = toggle.getBoundingClientRect();
-          var size = Math.max(rect.width, rect.height) * 2;
-          var x = e.clientX - rect.left;
-          var y = e.clientY - rect.top;
-          var ripple = document.createElement("span");
-          ripple.style.cssText =
-            "position:absolute;width:" +
-            size +
-            "px;height:" +
-            size +
-            "px;left:" +
-            (x - size / 2) +
-            "px;top:" +
-            (y - size / 2) +
-            "px;border-radius:50%;background:currentColor;pointer-events:none;z-index:-1";
-          toggle.appendChild(ripple);
-          ripple.animate(
-            [
-              { transform: "scale(0)", opacity: "0.3" },
-              { transform: "scale(1.5)", opacity: "0" },
-            ],
-            { duration: 500, easing: "ease-out", fill: "forwards" },
-          ).onfinish = function () {
-            ripple.remove();
-          };
-
-          document.documentElement.classList.add("theme-transitioning");
-          var isLight = document.documentElement.classList.toggle("light");
-          localStorage.setItem("theme", isLight ? "light" : "dark");
-          syncToggleLabel();
-          setTimeout(function () {
-            document.documentElement.classList.remove("theme-transitioning");
-          }, 500);
-        });
-      });
-    </script>
     <CodeBlock />
   </body>
 </html>

@@ -34,7 +34,10 @@ const isArticle = ogType === "article";
 
 <meta charset="UTF-8" />
 <title>{pageTitle}</title>
-<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta
+  name="viewport"
+  content="width=device-width, initial-scale=1, viewport-fit=cover"
+/>
 <meta name="generator" content={Astro.generator} />
 <meta name="description" content={pageDescription} />
 <meta name="robots" content={noindex ? "noindex, nofollow" : "index, follow"} />

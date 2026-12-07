@@ -1,0 +1,78 @@
+/* ── View Transitions (ClientRouter) ── */
+@keyframes vt-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Root crossfade: old page leaves fast, new page lands right after */
+::view-transition-old(root) {
+  animation: 120ms ease-out both vt-fade-out;
+}
+
+::view-transition-new(root) {
+  animation: 200ms ease-out 40ms both vt-fade-in;
+}
+
+/* Page heading moves between layouts, so fade only — no slide */
+::view-transition-old(page-heading) {
+  animation: 120ms ease-out both vt-fade-out;
+}
+
+::view-transition-new(page-heading) {
+  animation: 160ms ease-out both vt-fade-in;
+}
+
+/* Post list: short direction cue */
+@keyframes post-list-old {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes post-list-new {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+::view-transition-old(post-list) {
+  animation: 200ms cubic-bezier(0.22, 1, 0.36, 1) both post-list-old;
+}
+
+::view-transition-new(post-list) {
+  animation: 200ms cubic-bezier(0.22, 1, 0.36, 1) both post-list-new;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root),
+  ::view-transition-old(page-heading),
+  ::view-transition-new(page-heading),
+  ::view-transition-old(post-list),
+  ::view-transition-new(post-list) {
+    animation-duration: 1ms !important;
+  }
+}

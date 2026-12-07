@@ -1,0 +1,57 @@
+/* ── 页面框：全站宽度的唯一落点，由 Layout 渲染，页面只往里填内容 ── */
+.page-frame {
+  width: 100%;
+  max-width: var(--page-width);
+  margin-inline: auto;
+  /* 版面按「自己的宽度」而不是视口宽度决定形态：文章被放进更窄的容器时
+     两列会自动退回单列。fixed 覆盖层已移出页框，不受包含块影响。 */
+  container: page / inline-size;
+}
+/* 页内竖向节奏：间距由 Layout 的 gap 属性写进 --page-gap */
+.page-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--page-gap, 5rem);
+}
+
+/* ── 文章页两列：目录 + 正文作为一个整体居中 ──
+   版心 = 目录 12rem + 缝 1rem + 行宽；单列时正文也保持行宽，不拉满版心。 */
+.article-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  max-width: var(--page-width);
+  margin-inline: auto;
+}
+.article-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  width: 100%;
+  max-width: var(--measure);
+  margin-inline: auto;
+}
+
+/* 门槛 = 版心 + 两侧内边距 + 滚动条余量：959 时 959 − 80 − 15 = 864 ≥ 版心，
+   不会把正文列压窄。 */
+@variant md {
+  /* 两列除了视口够宽，还要求页框自己装得下 848：容器查询用 53rem 表达，
+     文章若被放进更窄的容器会自动退回单列，而不是挤成两栏。 */
+  @container page (width >= 53rem) {
+    .article-layout {
+      grid-template-columns: var(--toc-width) minmax(0, var(--measure));
+      column-gap: var(--toc-gap);
+    }
+  }
+}
+
+/* 窄屏下宽表格（列多或单元格内容长）改为横向滚动；宽屏沿用 post.css 的
+   满宽 + overflow: hidden。放在这里是因为 post.css 拿不到 @variant 上下文，
+   断点数字只留在 tailwind.css 一处。 */
+@variant below-md {
+  .post table {
+    display: block;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+}

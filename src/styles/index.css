@@ -1,0 +1,82 @@
+/**
+ * 样式入口。分层顺序即层叠顺序，改动这里要同步想清楚优先级：
+ *   transitions → post（文章排版）→ layout（页框/两列/浮点栈）→ toc（目录）
+ *
+ * 写法约定：
+ *   1. 默认用 Tailwind 工具类写样式，能在模板里表达就不要开 CSS 文件。
+ *   2. 只有下面三类才写自定义类：
+ *      a. 需要读设计 token（--measure/--page-width 等）的版式骨架：.page-frame / .article-layout；
+ *      b. 多处复用且有语义的结构：.fab-stack / .toc-*；
+ *      c. 工具类表达不了的东西：伪元素刻度线、content: attr(data-text)、
+ *         JS 切的状态类（.is-open/.active/.open）、visibility 延迟过渡。
+ *   3. 布局/间距/颜色优先用工具类；伪元素与状态机留在 CSS 文件里。
+ */
+@import "tailwindcss";
+@import "./transitions.css";
+@import "./post.css";
+@import "./layout.css";
+@import "./toc.css";
+
+@custom-variant light (&:where(.light &));
+
+/* 全站唯一的布局断点就是 Tailwind 的 md：这里把它定成 60rem
+   （= 版心 848 + 两侧 40 内边距 + 滚动条余量）。
+   组件里的 `md:` 工具类和目录/两列切换因此永远同步，也不会多出第二个概念。 */
+@theme {
+  --breakpoint-md: 60rem;
+  --color-surface: var(--surface);
+  --color-surface-secondary: var(--surface-secondary);
+  --color-surface-code: var(--surface-code);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-border: var(--border-color);
+  --color-border-hover: var(--border-hover);
+  --color-arrow: var(--arrow);
+  --font-heading: var(--font-playfair);
+  --font-body: var(--font-open-sans);
+  /* Tailwind v4: 覆盖 --font-sans 才会真正作用到 body（v4 的 preflight 走
+     --default-font-family → --font-sans）。之前的 fontFamily.sans 写在
+     tailwind.config.cjs 里，v4 不会自动加载 JS 配置，所以从未生效。 */
+  --font-sans: var(--font-open-sans);
+}
+
+/* 窄侧变体：媒体查询里不能用 var()，所以 60rem 这里必须再写一次，
+   与 --breakpoint-md 保持同值——全站只有这一对数字。 */
+@custom-variant below-md (@media (width < 60rem));
+
+:root {
+  /* 排版基准：先定正文行宽（--measure），整幅版心由它加一列目录推出。
+     单列、两列、页头、列表页都读这几个值，没有第二个宽度字面量。 */
+  --measure: 40rem;
+  --toc-width: 12rem; /* 桌面左侧栏；文章页 grid 的第一列也读它 */
+  --toc-gap: 1rem; /* 目录列与正文列之间的缝 */
+  --page-width: calc(var(--measure) + var(--toc-width) + var(--toc-gap));
+  --surface: oklch(0.13 0.006 55);
+  --surface-secondary: oklch(0.18 0.008 55);
+  --surface-code: oklch(0.23 0.008 55);
+  --text-primary: oklch(0.93 0.004 70);
+  --text-secondary: oklch(0.62 0.008 60);
+  --border-color: oklch(0.28 0.008 55);
+  --border-hover: oklch(0.45 0.01 55);
+  --arrow: oklch(0.55 0.01 55);
+}
+
+.light {
+  --surface: oklch(0.985 0.006 85);
+  --surface-secondary: oklch(0.96 0.008 85);
+  --surface-code: oklch(0.93 0.007 85);
+  --text-primary: oklch(0.15 0.012 45);
+  --text-secondary: oklch(0.45 0.01 45);
+  --border-color: oklch(0.85 0.01 70);
+  --border-hover: oklch(0.7 0.015 60);
+  --arrow: oklch(0.4 0.015 50);
+}
+
+.theme-transitioning,
+.theme-transitioning * {
+  transition:
+    background-color 0.5s ease,
+    color 0.5s ease,
+    border-color 0.5s ease,
+    box-shadow 0.5s ease !important;
+}

@@ -1,0 +1,91 @@
+---
+/**
+ * 窄屏目录：fixed 抽屉 + 遮罩 + 右下浮窗。
+ * 这个组件必须渲染在 .page-frame 之外（Layout 的 overlays slot），
+ * 它内部是 fixed 定位，将来给页框加容器查询也不会被包含块改写。
+ */
+import type { MarkdownHeading } from "astro";
+
+export type Props = { toc: MarkdownHeading[] };
+
+const { toc } = Astro.props;
+---
+
+{toc.length > 0 && (
+  <>
+    <div class="toc-overlay" data-toc-overlay aria-hidden="true" />
+
+    <nav
+      class="toc-drawer"
+      id="toc-drawer"
+      data-toc-drawer
+      aria-label="On this page"
+    >
+      <p class="toc-label">On this page</p>
+      <ul class="toc-list">
+        {toc.map((h) => (
+          <li class={`toc-item toc-level-${h.depth}`}>
+            <a
+              href={`#${h.slug}`}
+              class="toc-link"
+              data-toc-link
+              data-text={h.text}
+            >
+              {h.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <button
+        class="toc-close"
+        data-toc-close
+        aria-label="Close table of contents"
+      >
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+    </nav>
+
+    <button
+      class="toc-fab"
+      data-toc-open
+      aria-label="Open table of contents"
+      aria-controls="toc-drawer"
+      aria-expanded="false"
+    >
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <line x1="9" y1="6" x2="21" y2="6" />
+        <line x1="9" y1="12" x2="21" y2="12" />
+        <line x1="9" y1="18" x2="21" y2="18" />
+        <circle cx="4" cy="6" r="1.25" />
+        <circle cx="4" cy="12" r="1.25" />
+        <circle cx="4" cy="18" r="1.25" />
+      </svg>
+    </button>
+  </>
+)}
+
+<script>
+  // 只做副作用导入：模块内注册滚动高亮、平滑跳转和抽屉状态机
+  import "@/scripts/toc";
+</script>

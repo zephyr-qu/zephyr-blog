@@ -1,16 +1,16 @@
 /**
  * 客户端脚本的生命周期薄封装。
  *
- * Astro 的 ClientRouter 每次客户端导航都会重新执行页面里的脚本，而 document
- * 一直存活。于是每个交互组件都自己写一遍「window.__xxxReady 幂等守卫 +
- * astro:page-load 重绑」，四份复制、四套命名，改一处就漏一处。
+ * Astro 把组件里的 `<script>` 打成模块，一次访问只执行一次。document 一直存活，
+ * 所以 document 级监听不能写在每次都会跑的 page-load 里，否则叠 N 个。
  *
  * 分工：
  * - setupOnce：全局只装一次的东西（document 级监听、只查一次的静态状态）。
  * - onPageLoad：每次都该重跑的东西（导航后是新 DOM、新节点）。
  *
- * 标志位仍然挂在 window 上，而不是模块作用域：脚本被重新执行时模块状态会跟着
- * 重置，只有 window 上的标记能跨导航存活。
+ * 标志位挂在 window 上。内联脚本可能重跑，那时模块作用域会重置，只有 window
+ * 上的标记还在。这里没有清理回调。要在下次 page-load 之前断开观察器的脚本
+ * 自己保存 dispose，并依赖「打包脚本只执行一次」让那个闭包活过换页。
  */
 
 type ReadyFlags = Window & { __astroReadyFlags?: Record<string, boolean> };

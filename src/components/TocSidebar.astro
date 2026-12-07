@@ -1,0 +1,36 @@
+---
+/**
+ * 宽屏目录：文章页 grid 的第一列，sticky 跟随滚动。
+ * 窄屏由 CSS 的 @variant md 之外整块隐藏，行为脚本见 @/scripts/toc。
+ */
+import type { MarkdownHeading } from "astro";
+
+export type Props = { toc: MarkdownHeading[] };
+
+const { toc } = Astro.props;
+---
+
+{toc.length > 0 && (
+  <nav class="toc-sidebar" aria-label="On this page">
+    <p class="toc-label">On this page</p>
+    <ul class="toc-list">
+      {toc.map((h) => (
+        <li class={`toc-item toc-level-${h.depth}`}>
+          <a
+            href={`#${h.slug}`}
+            class="toc-link"
+            data-toc-link
+            data-text={h.text}
+          >
+            {h.text}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+)}
+
+<script>
+  // 只做副作用导入：模块内注册滚动高亮、平滑跳转和抽屉状态机
+  import "@/scripts/toc";
+</script>
