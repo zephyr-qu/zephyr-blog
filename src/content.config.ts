@@ -2,6 +2,7 @@ import { defineCollection } from "astro:content";
 import { z } from "astro/zod";
 import { glob } from "astro/loaders";
 
+import { SITE_LANG } from "./data/config";
 import { POST_STATUSES } from "./utils/post-status";
 
 const posts = defineCollection({
@@ -15,7 +16,7 @@ const posts = defineCollection({
     slug: z.string().optional(),
     title: z.string(),
     publishedAt: z.date(),
-    /** 最后更新时间。不填则 sitemap 用 publishedAt。 */
+    /** 最后更新时间。不填则 lastModified 回落 publishedAt。 */
     updatedAt: z.date().optional(),
     description: z.string(),
     tags: z
@@ -33,7 +34,8 @@ const posts = defineCollection({
      * 必填而不是默认 draft：漏写应该是构建报错，而不是悄悄不上线。
      */
     status: z.enum(POST_STATUSES),
-    lang: z.string().default("en"),
+    /** 文章语言。不填则用 SITE_LANG，避免默认值再写一份。 */
+    lang: z.string().default(SITE_LANG),
     isFeatured: z.boolean().default(false),
   }),
 });

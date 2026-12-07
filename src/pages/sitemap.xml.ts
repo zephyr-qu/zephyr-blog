@@ -1,14 +1,13 @@
 import { SITE_URL } from "@/data/config";
-import { getPublishedPosts, collectTags } from "@/utils/posts";
-import { countPostPages } from "@/utils/pagination";
-import { postPath, tagPath } from "@/utils/paths";
-
-type Entry = Awaited<ReturnType<typeof getPublishedPosts>>[number];
-
-/** 有 updatedAt 用 updatedAt，否则用发布时间。 */
-function lastMod(post: Entry): string {
-  return (post.data.updatedAt ?? post.data.publishedAt).toISOString();
-}
+import { getPublishedPosts, collectTags, lastModified } from "@/utils/posts";
+import { extraPostPageNumbers } from "@/utils/pagination";
+import {
+  pagePath,
+  postPath,
+  postsIndexPath,
+  tagPath,
+  tagsIndexPath,
+} from "@/utils/paths";
 
 /** loc 里可能出现 `&`（标签名），必须转义，否则整份 XML 不合法。 */
 function escapeXml(value: string): string {
@@ -33,27 +32,24 @@ export async function GET() {
   const latestDate =
     posts.length > 0
       ? posts
-          .map((post) =>
-            (post.data.updatedAt ?? post.data.publishedAt).getTime(),
-          )
+          .map((post) => lastModified(post).getTime())
           .reduce((a, b) => Math.max(a, b))
       : Date.now();
   const latest = new Date(latestDate).toISOString();
-  const totalPages = countPostPages(posts);
   const tags = collectTags(posts);
 
   const entries: { loc: string; lastmod: string }[] = [
     { loc: `${SITE_URL}/`, lastmod: latest },
-    { loc: `${SITE_URL}/posts/`, lastmod: latest },
+    { loc: `${SITE_URL}${postsIndexPath()}`, lastmod: latest },
     ...posts.map((post) => ({
       loc: `${SITE_URL}${postPath(post.id)}`,
-      lastmod: lastMod(post),
+      lastmod: lastModified(post).toISOString(),
     })),
-    ...Array.from({ length: Math.max(0, totalPages - 1) }, (_, index) => ({
-      loc: `${SITE_URL}/posts/page/${index + 2}/`,
+    ...extraPostPageNumbers(posts).map((page) => ({
+      loc: `${SITE_URL}${pagePath(page)}`,
       lastmod: latest,
     })),
-    { loc: `${SITE_URL}/tags/`, lastmod: latest },
+    { loc: `${SITE_URL}${tagsIndexPath()}`, lastmod: latest },
     ...tags.map((tag) => ({
       loc: `${SITE_URL}${tagPath(tag)}`,
       lastmod: latest,

@@ -4,12 +4,14 @@ import {
   SITE_AUTHOR,
   SITE_AUTHOR_URL,
   SITE_DESCRIPTION,
+  SITE_LANG,
   SITE_OG_IMAGE,
   SITE_TITLE,
   SITE_URL,
 } from "@/data/config";
 import presentation from "@/data/presentation";
 import { postPath } from "./paths";
+import { lastModified } from "./posts";
 
 /**
  * schema.org 结构化数据（JSON-LD）的构造器。
@@ -39,11 +41,11 @@ export function websiteSchema() {
     url: `${SITE_URL}/`,
     name: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    inLanguage: "en",
+    inLanguage: SITE_LANG,
   };
 }
 
-/** 文章页：Article。dateModified 没有 updatedAt 时回落发布时间。 */
+/** 文章页：Article。dateModified 走 posts.lastModified。 */
 export function articleSchema(post: CollectionEntry<"posts">) {
   const url = absolute(postPath(post.id));
   return {
@@ -53,7 +55,7 @@ export function articleSchema(post: CollectionEntry<"posts">) {
     url,
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
     datePublished: post.data.publishedAt.toISOString(),
-    dateModified: (post.data.updatedAt ?? post.data.publishedAt).toISOString(),
+    dateModified: lastModified(post).toISOString(),
     inLanguage: post.data.lang,
     image: absolute(SITE_OG_IMAGE),
     author: authorNode,
@@ -79,6 +81,8 @@ export function collectionPageSchema(opts: {
   name: string;
   description: string;
   path: string;
+  /** 这一组内容的主语言，由调用方用 primaryLang 算好后传入。 */
+  lang: string;
 }) {
   const url = absolute(opts.path);
   return {
@@ -87,6 +91,6 @@ export function collectionPageSchema(opts: {
     description: opts.description,
     url,
     isPartOf: { "@type": "WebSite", name: SITE_TITLE, url: `${SITE_URL}/` },
-    inLanguage: "en",
+    inLanguage: opts.lang,
   };
 }

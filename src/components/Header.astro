@@ -1,15 +1,11 @@
 ---
-import removeTrailingSlash from "@/utils/removeTrailingSlash";
 import presentation from "@/data/presentation";
+import { navSection, postsIndexPath, tagsIndexPath } from "@/utils/paths";
 
-const pathname = removeTrailingSlash(Astro.url.pathname);
-// 分页页 /posts/page/N/ 也归在 Posts 这一栏，否则站在第 2 页时导航没有任何高亮。
-const isPostsActive =
-  pathname === "/posts" || pathname.startsWith("/posts/page/");
-const isTagsActive = pathname === "/tags" || pathname.startsWith("/tags/");
+const section = navSection(Astro.url.pathname);
 ---
 
-<header class="z-40 flex w-full flex-col items-start gap-2 md:flex-row md:items-center md:justify-between">
+<header class="page-frame z-40 flex flex-col items-start gap-2 md:flex-row md:items-center md:justify-between">
   <div class="flex w-full items-center justify-between gap-4 md:w-auto">
     <a
       href={`mailto:${presentation.mail}`}
@@ -56,18 +52,19 @@ const isTagsActive = pathname === "/tags" || pathname.startsWith("/tags/");
     </button>
   </div>
 
-  <nav role="navigation">
+  <nav>
+    {/* Safari 在 list-style: none 下会丢掉列表语义，这里 role="list" 是修正而非冗余 */}
     <ul role="list" class="flex flex-row items-center gap-2">
       <li>
         <a
           href="/"
           data-astro-prefetch
-          aria-current={pathname === "/" ? "page" : undefined}
+          aria-current={section === "home" ? "page" : undefined}
           class:list={[
             "hover:text-text-primary",
             {
               "text-text-primary underline underline-offset-4":
-                pathname === "/",
+                section === "home",
             },
           ]}
         >
@@ -77,13 +74,14 @@ const isTagsActive = pathname === "/tags" || pathname.startsWith("/tags/");
       <li aria-hidden="true">/</li>
       <li>
         <a
-          href="/posts/"
+          href={postsIndexPath()}
           data-astro-prefetch
-          aria-current={isPostsActive ? "page" : undefined}
+          aria-current={section === "posts" ? "page" : undefined}
           class:list={[
             "hover:text-text-primary",
             {
-              "text-text-primary underline underline-offset-4": isPostsActive,
+              "text-text-primary underline underline-offset-4":
+                section === "posts",
             },
           ]}
         >
@@ -93,13 +91,14 @@ const isTagsActive = pathname === "/tags" || pathname.startsWith("/tags/");
       <li aria-hidden="true">/</li>
       <li>
         <a
-          href="/tags/"
+          href={tagsIndexPath()}
           data-astro-prefetch
-          aria-current={isTagsActive ? "page" : undefined}
+          aria-current={section === "tags" ? "page" : undefined}
           class:list={[
             "hover:text-text-primary",
             {
-              "text-text-primary underline underline-offset-4": isTagsActive,
+              "text-text-primary underline underline-offset-4":
+                section === "tags",
             },
           ]}
         >

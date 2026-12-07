@@ -1,44 +1,52 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import PostList from "@/components/PostList.astro";
-import { getPublishedPosts } from "@/utils/posts";
-import { countPostPages, getPostPage } from "@/utils/pagination";
+import { getPublishedPosts, primaryLang, type PostEntry } from "@/utils/posts";
+import { extraPostPageNumbers, getPostPage } from "@/utils/pagination";
 import { SITE_TITLE } from "@/data/config";
+import { pagePath, postsIndexPath } from "@/utils/paths";
 import { breadcrumbSchema, collectionPageSchema } from "@/utils/seo";
 
 export async function getStaticPaths() {
-  // 第 1 页是 /posts/ 本身，这里只生成第 2 页起的路径
-  const totalPages = countPostPages(await getPublishedPosts());
+  // 文章列表随 props 传下去，页面正文不再读第二次。
+  const allPosts = await getPublishedPosts();
 
-  return Array.from({ length: Math.max(0, totalPages - 1) }, (_, index) => ({
-    params: { page: String(index + 2) },
+  return extraPostPageNumbers(allPosts).map((page) => ({
+    params: { page: String(page) },
+    props: { allPosts },
   }));
 }
 
+type Props = {
+  allPosts: PostEntry[];
+};
+
+const { allPosts } = Astro.props;
 const { currentPage, posts, featured, totalPages } = getPostPage(
-  await getPublishedPosts(),
+  allPosts,
   Number(Astro.params.page),
 );
+const lang = primaryLang(allPosts);
 const pageDescription = `Page ${currentPage} of ${totalPages} — all posts on ${SITE_TITLE}.`;
 ---
 
 <Layout
   title={`Posts - Page ${currentPage}`}
   description={pageDescription}
+  lang={lang}
   jsonLd={[
     collectionPageSchema({
       name: `Posts - Page ${currentPage}`,
       description: pageDescription,
-      path: `/posts/page/${currentPage}/`,
+      path: pagePath(currentPage),
+      lang,
     }),
     breadcrumbSchema([
       { name: "Home", path: "/" },
-      { name: "Posts", path: "/posts/" },
-      { name: `Page ${currentPage}`, path: `/posts/page/${currentPage}/` },
+      { name: "Posts", path: postsIndexPath() },
+      { name: `Page ${currentPage}`, path: pagePath(currentPage) },
     ]),
   ]}
 >
-  <main class="flex flex-col gap-20">
-    <PostList {posts} {featured} {currentPage} {totalPages} />
-  </main>
+  <PostList {posts} {featured} {currentPage} {totalPages} />
 </Layout>

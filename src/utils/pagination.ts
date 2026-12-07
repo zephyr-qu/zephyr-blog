@@ -13,13 +13,20 @@ export const POSTS_PER_PAGE = 3;
 /** 分页只关心「是否置顶」，用最小结构接住 CollectionEntry<"posts">。 */
 type Pageable = { data: { isFeatured: boolean } };
 
-/**
- * 分页页总数（不含 `/posts/` 本身）。0 篇时为 0 —— sitemap 依赖这个语义
- * 推导「还要额外生成几页」（totalPages - 1）。
- */
-export function countPostPages(posts: readonly Pageable[]): number {
+/** 非置顶文章能排成几页。0 篇时为 0。第 1 页是否要渲染由 getPostPage 决定。 */
+function countPostPages(posts: readonly Pageable[]): number {
   const regularCount = posts.filter((post) => !post.data.isFeatured).length;
   return Math.ceil(regularCount / POSTS_PER_PAGE);
+}
+
+/**
+ * `/posts/page/N/` 的页码，从 2 开始。
+ * 第 1 页就是 `/posts/`，一篇都没有或刚好一页时这里是空数组。
+ * sitemap 和分页路由都只消费这个结果。
+ */
+export function extraPostPageNumbers(posts: readonly Pageable[]): number[] {
+  const extra = Math.max(0, countPostPages(posts) - 1);
+  return Array.from({ length: extra }, (_, index) => index + 2);
 }
 
 /**

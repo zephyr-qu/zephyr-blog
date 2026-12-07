@@ -44,12 +44,12 @@ function createPost(title) {
   const filename = `${num}-${slug}.md`;
   const date = getTodayDate();
 
+  // 不写 lang：未指定就是站点默认语言 en。要中文再在文里加 lang: "zh-CN"。
   const content = `---
 title: "${title}"
 publishedAt: ${date}
 description: "${title} 的描述"
 tags: []
-lang: "zh-CN"
 status: draft
 ---
 

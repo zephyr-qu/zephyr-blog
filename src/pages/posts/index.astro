@@ -1,32 +1,34 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import PostList from "@/components/PostList.astro";
-import { getPublishedPosts } from "@/utils/posts";
+import { getPublishedPosts, primaryLang } from "@/utils/posts";
 import { getPostPage } from "@/utils/pagination";
 import { SITE_TITLE } from "@/data/config";
+import { postsIndexPath } from "@/utils/paths";
 import { breadcrumbSchema, collectionPageSchema } from "@/utils/seo";
 
 const allPosts = await getPublishedPosts();
 const { posts, featured, totalPages } = getPostPage(allPosts, 1);
+const lang = primaryLang(allPosts);
 const pageDescription = `All ${allPosts.length} posts on ${SITE_TITLE} — notes on code, craft and shipping.`;
 ---
 
 <Layout
   title="Posts"
   description={pageDescription}
+  lang={lang}
   jsonLd={[
     collectionPageSchema({
       name: "Posts",
       description: pageDescription,
-      path: "/posts/",
+      path: postsIndexPath(),
+      lang,
     }),
     breadcrumbSchema([
       { name: "Home", path: "/" },
-      { name: "Posts", path: "/posts/" },
+      { name: "Posts", path: postsIndexPath() },
     ]),
   ]}
 >
-  <main class="flex flex-col gap-20">
-    <PostList {posts} {featured} currentPage={1} {totalPages} />
-  </main>
+  <PostList {posts} {featured} currentPage={1} {totalPages} />
 </Layout>
