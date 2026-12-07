@@ -82,17 +82,29 @@
 </script>
 
 <style>
+  /* 铺满视口 + flex 居中。
+     不要省掉这几行去「靠 UA 的 margin:auto」：Tailwind v4 的 preflight 对 * 设了
+     margin:0，而 <dialog> 的居中正是 position:fixed + inset:0 + margin:auto 换来的，
+     被清零后整个灯箱会贴到视口左上角。这里改成显式的满屏定位，不依赖 UA 声明。 */
   .lightbox {
+    position: fixed;
+    inset: 0;
+    width: auto; /* 覆盖 UA 的 width/height: fit-content，否则盒子只跟图片一样大 */
+    height: auto;
+    max-width: none;
+    max-height: none;
+    margin: 0;
     border: 0;
     padding: 0;
+    overflow: hidden;
     background: transparent;
     color: #fff;
-    max-width: 100vw;
-    max-height: 100vh;
   }
   .lightbox::backdrop {
     background: rgba(0, 0, 0, 0.85);
   }
+  /* display 只在 [open] 给：UA 用 dialog:not([open]) { display: none } 隐藏关闭态，
+     基础规则里写 flex 会把关闭态的对话框也亮出来 */
   .lightbox[open] {
     display: flex;
     align-items: center;
@@ -101,6 +113,7 @@
   .lightbox-img {
     max-width: 92vw;
     max-height: 88vh;
+    max-height: 88dvh; /* 移动端地址栏收放时 vh 按大视口算，会裁掉图片 */
     object-fit: contain;
     border-radius: 0.5rem;
     box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5);
