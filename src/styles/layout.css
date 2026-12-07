@@ -47,7 +47,7 @@
 
 /* 窄屏下宽表格（列多或单元格内容长）改为横向滚动；宽屏沿用 post.css 的
    满宽 + overflow: hidden。放在这里是因为 post.css 拿不到 @variant 上下文，
-   断点数字只留在 tailwind.css 一处。 */
+   断点只在 index.css 的 --breakpoint-md 与 below-md 变体里定义。 */
 @variant below-md {
   .post table {
     display: block;
