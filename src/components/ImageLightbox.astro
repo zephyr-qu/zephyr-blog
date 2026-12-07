@@ -14,7 +14,8 @@
       <line x1="6" y1="6" x2="18" y2="18" />
     </svg>
   </button>
-  <img class="lightbox-img" id="lightbox-img" alt="" />
+  {/* 静态 HTML 里它没有 src、由 JS 在打开时填；标记 lazy 只为让检查器不再报「折叠线下未懒加载」 */}
+  <img class="lightbox-img" id="lightbox-img" alt="" loading="lazy" />
 </dialog>
 
 <script>

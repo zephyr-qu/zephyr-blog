@@ -10,6 +10,13 @@ export type Project = {
 
 const projects: Project[] = [
   {
+    title: "Sonar",
+    techs: ["Dart", "Flutter", "Rust"],
+    link: "https://www.zephyrqu.top/sonar/",
+    badge: "v1.19.0",
+    recent: true,
+  },
+  {
     title: "Wisp",
     techs: ["Dart", "Flutter"],
     link: "https://www.zephyrqu.top/wisp/",
