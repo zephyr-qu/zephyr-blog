@@ -1,0 +1,33 @@
+---
+/**
+ * 目录链接列表：宽屏侧栏与窄屏抽屉共用这一份，不再各写一遍同样的 <ul>。
+ * 数据属性名与类名都取自 TOC，改契约时脚本和这里同步生效。
+ */
+import type { MarkdownHeading } from "astro";
+import { TOC } from "@/scripts/tocContract";
+
+export type Props = { toc: MarkdownHeading[] };
+
+const { toc } = Astro.props;
+const linkAttrs = { [TOC.linkAttr]: "" };
+---
+
+<ul class="toc-list">
+  {toc.map((h) => (
+    <li class={`toc-item toc-level-${h.depth}`}>
+      <a
+        href={`#${h.slug}`}
+        class={TOC.linkClass}
+        {...linkAttrs}
+        data-text={h.text}
+      >
+        {h.text}
+      </a>
+    </li>
+  ))}
+</ul>
+
+<script>
+  // 两个容器都渲染这份列表；副作用导入放在这里，任一容器单独使用也能工作。
+  import "@/scripts/toc";
+</script>

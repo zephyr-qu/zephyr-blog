@@ -4,29 +4,31 @@ import BackToTop from "@/components/BackToTop.astro";
 import BlurCircle from "@/components/shared/BlurCircle.astro";
 import theme from "@/data/theme";
 import SEOTags from "@/components/seo/SEOTags.astro";
-import type { HeadTags } from "@/utils/types/HeadTags";
+import { resolvePageMeta, type PageMeta } from "@/utils/pageMeta";
 import { ClientRouter } from "astro:transitions";
 import CodeBlock from "@/components/CodeBlock.astro";
 import ImageLightbox from "@/components/ImageLightbox.astro";
 import ThemeController from "@/components/ThemeController.astro";
 import { Font } from "astro:assets";
-import { SITE_LANG } from "@/data/config";
 
 // 单一入口，内部按 tokens / transitions / post / layout / toc 分层 @import
 import "@/styles/index.css";
 
-export type Props = HeadTags & {
+export type Props = {
+  /** 页面种类：所有 SEO 决策由 utils/pageMeta 从这里推出。 */
+  meta: PageMeta;
   /** 页内竖向间距：主内容各块之间。默认 5rem（原 gap-20）。 */
   gap?: string;
 };
 
-const { gap = "5rem", ...headTags } = Astro.props;
+const { meta, gap = "5rem" } = Astro.props;
+const seo = resolvePageMeta(meta);
 ---
 
 <!doctype html>
-<html lang={headTags.lang ?? SITE_LANG}>
+<html lang={seo.lang}>
   <head>
-    <SEOTags {...headTags} />
+    <SEOTags {...seo} />
     <Font cssVariable="--font-open-sans" preload={[{ weight: 400 }]} />
     <Font cssVariable="--font-playfair" preload={[{ weight: 400 }]} />
     <ClientRouter />

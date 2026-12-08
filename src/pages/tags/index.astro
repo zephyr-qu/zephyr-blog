@@ -4,35 +4,15 @@ import {
   getPublishedPosts,
   primaryLang,
 } from "@/utils/posts";
-import { tagPath, tagsIndexPath } from "@/utils/paths";
+import { tagPath } from "@/utils/paths";
 import Layout from "@/layouts/Layout.astro";
-import { SITE_TITLE } from "@/data/config";
-import { breadcrumbSchema, collectionPageSchema } from "@/utils/seo";
 
 const posts = await getPublishedPosts();
 const tags = collectTagCounts(posts);
 const lang = primaryLang(posts);
-const pageDescription = `Browse all ${tags.length} tags on ${SITE_TITLE}.`;
 ---
 
-<Layout
-  title="Tags"
-  description={pageDescription}
-  lang={lang}
-  jsonLd={[
-    collectionPageSchema({
-      name: "Tags",
-      description: pageDescription,
-      path: tagsIndexPath(),
-      lang,
-    }),
-    breadcrumbSchema([
-      { name: "Home", path: "/" },
-      { name: "Tags", path: tagsIndexPath() },
-    ]),
-  ]}
-  gap="2rem"
->
+<Layout meta={{ kind: "tags", count: tags.length, lang }} gap="2rem">
   <h1
     class="font-heading text-2xl text-text-primary"
     style="view-transition-name: page-heading"

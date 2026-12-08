@@ -1,5 +1,6 @@
 ---
 import type { PostEntry } from "@/utils/posts";
+import type { PostPage } from "@/utils/pagination";
 import PostListItem from "./PostListItem.astro";
 import Pagination from "./Pagination.astro";
 
@@ -11,21 +12,20 @@ import Pagination from "./Pagination.astro";
  *
  * 置顶文章只在第一页出现，是否出现由 getPostPage 决定，这里只管渲染。
  */
-type Props = {
-  posts: PostEntry[];
-  featured?: PostEntry[];
-  currentPage: number;
-  totalPages: number;
-};
+type Props = { page: PostPage<PostEntry> };
 
-const { posts, featured = [], currentPage, totalPages } = Astro.props;
+const { page } = Astro.props;
+const { posts, featured, currentPage, totalPages } = page;
+
+// <title> 由 utils/pageMeta 按同一条规则生成：第 1 页是索引，其余带页码。
+const heading = currentPage === 1 ? "Posts" : `Posts - Page ${currentPage}`;
 ---
 
 <h1
   class="font-heading text-2xl text-text-primary"
   style="view-transition-name: page-heading"
 >
-  Posts
+  {heading}
 </h1>
 
 <article class="flex flex-col gap-4" style="view-transition-name: post-list">

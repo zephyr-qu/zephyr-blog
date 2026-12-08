@@ -13,6 +13,18 @@ export const POSTS_PER_PAGE = 3;
 /** 分页只关心「是否置顶」，用最小结构接住 CollectionEntry<"posts">。 */
 type Pageable = { data: { isFeatured: boolean } };
 
+/**
+ * 分页位置。列表页与 SEO 只需要这两个数，所以接口只声明它们 ——
+ * 调用方把 getPostPage 的结果整个传下去即可（结构性满足），不必拆包再打包。
+ */
+export type PageInfo = { currentPage: number; totalPages: number };
+
+/** getPostPage 的结果：分页位置 + 该页要渲染的两组文章。 */
+export type PostPage<T extends Pageable = Pageable> = PageInfo & {
+  featured: T[];
+  posts: T[];
+};
+
 /** 非置顶文章能排成几页。0 篇时为 0。第 1 页是否要渲染由 getPostPage 决定。 */
 function countPostPages(posts: readonly Pageable[]): number {
   const regularCount = posts.filter((post) => !post.data.isFeatured).length;
@@ -38,7 +50,7 @@ export function extraPostPageNumbers(posts: readonly Pageable[]): number[] {
 export function getPostPage<T extends Pageable>(
   posts: readonly T[],
   currentPage: number,
-) {
+): PostPage<T> {
   const page =
     Number.isFinite(currentPage) && currentPage >= 1 ? currentPage : 1;
   const regular = posts.filter((post) => !post.data.isFeatured);

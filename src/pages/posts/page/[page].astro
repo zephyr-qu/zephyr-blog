@@ -3,9 +3,6 @@ import Layout from "@/layouts/Layout.astro";
 import PostList from "@/components/PostList.astro";
 import { getPublishedPosts, primaryLang, type PostEntry } from "@/utils/posts";
 import { extraPostPageNumbers, getPostPage } from "@/utils/pagination";
-import { SITE_TITLE } from "@/data/config";
-import { pagePath, postsIndexPath } from "@/utils/paths";
-import { breadcrumbSchema, collectionPageSchema } from "@/utils/seo";
 
 export async function getStaticPaths() {
   // 文章列表随 props 传下去，页面正文不再读第二次。
@@ -22,31 +19,10 @@ type Props = {
 };
 
 const { allPosts } = Astro.props;
-const { currentPage, posts, featured, totalPages } = getPostPage(
-  allPosts,
-  Number(Astro.params.page),
-);
+const page = getPostPage(allPosts, Number(Astro.params.page));
 const lang = primaryLang(allPosts);
-const pageDescription = `Page ${currentPage} of ${totalPages} — all posts on ${SITE_TITLE}.`;
 ---
 
-<Layout
-  title={`Posts - Page ${currentPage}`}
-  description={pageDescription}
-  lang={lang}
-  jsonLd={[
-    collectionPageSchema({
-      name: `Posts - Page ${currentPage}`,
-      description: pageDescription,
-      path: pagePath(currentPage),
-      lang,
-    }),
-    breadcrumbSchema([
-      { name: "Home", path: "/" },
-      { name: "Posts", path: postsIndexPath() },
-      { name: `Page ${currentPage}`, path: pagePath(currentPage) },
-    ]),
-  ]}
->
-  <PostList {posts} {featured} {currentPage} {totalPages} />
+<Layout meta={{ kind: "posts", page, totalPosts: allPosts.length, lang }}>
+  <PostList {page} />
 </Layout>

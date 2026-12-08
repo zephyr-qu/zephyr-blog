@@ -1,7 +1,6 @@
 ---
 import { getPublishedPosts, getRelatedPosts } from "@/utils/posts";
-import { postPath, postsIndexPath, tagPath } from "@/utils/paths";
-import { articleSchema, breadcrumbSchema } from "@/utils/seo";
+import { postsIndexPath, tagPath } from "@/utils/paths";
 import type { CollectionEntry } from "astro:content";
 import { render } from "astro:content";
 import Layout from "@/layouts/Layout.astro";
@@ -33,21 +32,7 @@ const { Content, headings } = await render(post);
 const toc = (headings ?? []).filter((h) => h.depth === 2 || h.depth === 3);
 ---
 
-<Layout
-  title={post.data.title}
-  description={post.data.description}
-  lang={post.data.lang}
-  og={{ type: "article" }}
-  publishedTime={post.data.publishedAt.toISOString()}
-  jsonLd={[
-    articleSchema(post),
-    breadcrumbSchema([
-      { name: "Home", path: "/" },
-      { name: "Posts", path: postsIndexPath() },
-      { name: post.data.title, path: postPath(post.id) },
-    ]),
-  ]}
->
+<Layout meta={{ kind: "article", post }}>
   <div class="article-layout">
     <TocSidebar toc={toc} />
     <div class="article-body">

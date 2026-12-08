@@ -4,13 +4,10 @@ import {
   collectTags,
   postsByTag,
   primaryLang,
+  type PostEntry,
 } from "@/utils/posts";
 import Layout from "@/layouts/Layout.astro";
 import PostListItem from "@/components/PostListItem.astro";
-import { tagPath, tagsIndexPath } from "@/utils/paths";
-import { breadcrumbSchema } from "@/utils/seo";
-import { SITE_TITLE } from "@/data/config";
-import type { CollectionEntry } from "astro:content";
 
 export async function getStaticPaths() {
   const posts = await getPublishedPosts();
@@ -25,26 +22,14 @@ export async function getStaticPaths() {
 
 type Props = {
   tag: string;
-  posts: CollectionEntry<"posts">[];
+  posts: PostEntry[];
 };
 
 const { tag, posts } = Astro.props;
 const lang = primaryLang(posts);
 ---
 
-<Layout
-  title={`Posts tagged "${tag}"`}
-  description={`${posts.length} ${posts.length === 1 ? "post" : "posts"} tagged "${tag}" on ${SITE_TITLE}.`}
-  lang={lang}
-  jsonLd={[
-    breadcrumbSchema([
-      { name: "Home", path: "/" },
-      { name: "Tags", path: tagsIndexPath() },
-      { name: tag, path: tagPath(tag) },
-    ]),
-  ]}
-  gap="2rem"
->
+<Layout meta={{ kind: "tag", tag, count: posts.length, lang }} gap="2rem">
   <h1 class="font-heading text-2xl text-text-primary">
     Posts tagged{" "}
     <span class="rounded-md bg-surface-code px-2 py-0.5 text-base font-normal text-text-secondary">

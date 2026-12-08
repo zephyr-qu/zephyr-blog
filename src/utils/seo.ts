@@ -8,8 +8,8 @@ import {
   SITE_OG_IMAGE,
   SITE_TITLE,
   SITE_URL,
-} from "@/data/config";
-import presentation from "@/data/presentation";
+} from "../data/config";
+import presentation from "../data/presentation";
 import { postPath } from "./paths";
 import { lastModified } from "./posts";
 

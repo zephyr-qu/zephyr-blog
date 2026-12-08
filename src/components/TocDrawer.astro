@@ -3,42 +3,36 @@
  * 窄屏目录：fixed 抽屉 + 遮罩 + 右下浮窗。
  * 这个组件必须渲染在 .page-frame 之外（Layout 的 overlays slot），
  * 它内部是 fixed 定位，将来给页框加容器查询也不会被包含块改写。
+ * 行为脚本由 TocList 引入；这里只声明 DOM，属性名取自 TOC。
  */
 import type { MarkdownHeading } from "astro";
+import TocList from "./TocList.astro";
+import { TOC } from "@/scripts/tocContract";
 
 export type Props = { toc: MarkdownHeading[] };
 
 const { toc } = Astro.props;
+const overlayAttrs = { [TOC.overlayAttr]: "" };
+const drawerAttrs = { [TOC.drawerAttr]: "" };
+const closeAttrs = { [TOC.closeAttr]: "" };
+const openAttrs = { [TOC.openAttr]: "" };
 ---
 
 {toc.length > 0 && (
   <>
-    <div class="toc-overlay" data-toc-overlay aria-hidden="true" />
+    <div class="toc-overlay" {...overlayAttrs} aria-hidden="true" />
 
     <nav
       class="toc-drawer"
       id="toc-drawer"
-      data-toc-drawer
+      {...drawerAttrs}
       aria-label="On this page"
     >
       <p class="toc-label">On this page</p>
-      <ul class="toc-list">
-        {toc.map((h) => (
-          <li class={`toc-item toc-level-${h.depth}`}>
-            <a
-              href={`#${h.slug}`}
-              class="toc-link"
-              data-toc-link
-              data-text={h.text}
-            >
-              {h.text}
-            </a>
-          </li>
-        ))}
-      </ul>
+      <TocList {toc} />
       <button
         class="toc-close"
-        data-toc-close
+        {...closeAttrs}
         aria-label="Close table of contents"
       >
         <svg
@@ -59,7 +53,7 @@ const { toc } = Astro.props;
 
     <button
       class="toc-fab"
-      data-toc-open
+      {...openAttrs}
       aria-label="Open table of contents"
       aria-controls="toc-drawer"
       aria-expanded="false"
@@ -84,8 +78,3 @@ const { toc } = Astro.props;
     </button>
   </>
 )}
-
-<script>
-  // 只做副作用导入：模块内注册滚动高亮、平滑跳转和抽屉状态机
-  import "@/scripts/toc";
-</script>

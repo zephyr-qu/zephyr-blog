@@ -2,14 +2,16 @@
  * 目录行为：滚动高亮、平滑跳转、抽屉状态机。
  *
  * 目录在 DOM 里是两个组件：宽屏的 .toc-sidebar（流内 sticky 列）和窄屏的
- * .toc-drawer（fixed 抽屉 + 遮罩 + 浮窗）。两个组件的链接都带 data-toc-link，
- * 高亮一次改写全部，所以点开抽屉看到的选中项和侧栏永远同步。
+ * .toc-drawer（fixed 抽屉 + 遮罩 + 浮窗）。两个组件的链接都由 TocList 渲染，
+ * 都带 data-toc-link，高亮一次改写全部，所以点开抽屉看到的选中项和侧栏永远同步。
  *
+ * 用到的数据属性与类名全部来自 TOC（scripts/tocContract），组件也 imports 同一份。
  * 幂等：首屏与每次 ClientRouter 导航后都重新查询 DOM；document 级监听只注册
  * 一次，否则会叠加。IntersectionObserver 没有清理回调，必须在下次 init 前
  * disconnect，所以 dispose 留在这个模块里。
  */
 import { onPageLoad, setupOnce } from "./pageLifecycle";
+import { TOC } from "./tocContract";
 
 const ACTIVE_OFFSET = 96;
 
@@ -22,7 +24,9 @@ function prefersReducedMotion(): boolean {
 }
 
 function tocLinks(): HTMLElement[] {
-  return Array.from(document.querySelectorAll<HTMLElement>("[data-toc-link]"));
+  return Array.from(
+    document.querySelectorAll<HTMLElement>(`[${TOC.linkAttr}]`),
+  );
 }
 
 /** 从链接 href 里收集标题元素（两个容器的链接指向同一批标题，去重）。 */
@@ -64,10 +68,10 @@ function initToc() {
   const links = tocLinks();
   if (links.length === 0) return;
 
-  const drawer = document.querySelector<HTMLElement>("[data-toc-drawer]");
-  const overlay = document.querySelector<HTMLElement>("[data-toc-overlay]");
-  const openBtn = document.querySelector<HTMLElement>("[data-toc-open]");
-  const closeBtn = document.querySelector<HTMLElement>("[data-toc-close]");
+  const drawer = document.querySelector<HTMLElement>(`[${TOC.drawerAttr}]`);
+  const overlay = document.querySelector<HTMLElement>(`[${TOC.overlayAttr}]`);
+  const openBtn = document.querySelector<HTMLElement>(`[${TOC.openAttr}]`);
+  const closeBtn = document.querySelector<HTMLElement>(`[${TOC.closeAttr}]`);
 
   const headings = collectHeadings(links);
 
@@ -84,7 +88,7 @@ function initToc() {
   function setActive(id: string | null) {
     tocLinks().forEach(function (link) {
       const isActive = id != null && link.getAttribute("href") === "#" + id;
-      link.classList.toggle("active", isActive);
+      link.classList.toggle(TOC.activeClass, isActive);
       // 高亮不能只靠颜色：读屏也要知道当前在哪一节
       if (isActive) link.setAttribute("aria-current", "location");
       else link.removeAttribute("aria-current");
@@ -106,21 +110,21 @@ function initToc() {
 
   /* ── 抽屉（滚动锁由 CSS 的 html:has(.is-open) 负责） ── */
   function focusFirstLink() {
-    if (!drawer || !drawer.classList.contains("is-open")) return;
-    const first = drawer.querySelector<HTMLElement>(".toc-link");
+    if (!drawer || !drawer.classList.contains(TOC.openClass)) return;
+    const first = drawer.querySelector<HTMLElement>(`.${TOC.linkClass}`);
     if (!first) return;
     first.focus();
     if (document.activeElement === first) return;
     // 从 hidden 切到 visible 的那一刻 focus() 可能被忽略，稍后补一次
     setTimeout(function () {
-      if (drawer.classList.contains("is-open")) first.focus();
+      if (drawer.classList.contains(TOC.openClass)) first.focus();
     }, 50);
   }
 
   function openDrawer() {
     if (!drawer || !overlay) return;
-    drawer.classList.add("is-open");
-    overlay.classList.add("open");
+    drawer.classList.add(TOC.openClass);
+    overlay.classList.add(TOC.overlayClass);
     if (openBtn) openBtn.setAttribute("aria-expanded", "true");
     // 窄屏这是模态层：告诉读屏是对话框，焦点锁在里面（见下面的 Tab 处理）
     drawer.setAttribute("role", "dialog");
@@ -131,9 +135,9 @@ function initToc() {
   /** restoreFocus：显式关闭时把焦点还给浮窗；点目录跳转时不能抢焦点 */
   function closeDrawer(restoreFocus?: boolean) {
     if (!drawer || !overlay) return;
-    const wasOpen = drawer.classList.contains("is-open");
-    drawer.classList.remove("is-open");
-    overlay.classList.remove("open");
+    const wasOpen = drawer.classList.contains(TOC.openClass);
+    drawer.classList.remove(TOC.openClass);
+    overlay.classList.remove(TOC.overlayClass);
     drawer.removeAttribute("role");
     drawer.removeAttribute("aria-modal");
     if (openBtn) openBtn.setAttribute("aria-expanded", "false");
@@ -145,7 +149,7 @@ function initToc() {
     drawer.addEventListener("click", function (e: Event) {
       const target = e.target;
       if (!target || !(target instanceof Element)) return;
-      if (!target.closest("[data-toc-link]")) return;
+      if (!target.closest(`[${TOC.linkAttr}]`)) return;
       closeDrawer();
     });
   }
@@ -169,7 +173,7 @@ setupOnce("toc", function () {
   document.addEventListener("click", function (e: Event) {
     const target = e.target;
     if (!target || !(target instanceof Element)) return;
-    const link = target.closest<HTMLElement>("[data-toc-link]");
+    const link = target.closest<HTMLElement>(`[${TOC.linkAttr}]`);
     if (!link) return;
     const href = link.getAttribute("href");
     if (!href || !href.startsWith("#")) return;
@@ -185,8 +189,8 @@ setupOnce("toc", function () {
     if (e.key !== "Tab") return;
 
     // 抽屉开着时 Tab 只在抽屉内部循环，跑不到背后的正文
-    const drawer = document.querySelector<HTMLElement>("[data-toc-drawer]");
-    if (!drawer || !drawer.classList.contains("is-open")) return;
+    const drawer = document.querySelector<HTMLElement>(`[${TOC.drawerAttr}]`);
+    if (!drawer || !drawer.classList.contains(TOC.openClass)) return;
 
     const focusables = Array.from(
       drawer.querySelectorAll<HTMLElement>(
