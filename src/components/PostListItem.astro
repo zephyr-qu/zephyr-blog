@@ -1,12 +1,12 @@
 ---
-import type { CollectionEntry } from "astro:content";
+import type { PostEntry } from "@/utils/posts";
 import formatDate from "@/utils/formatDate";
 import { postPath, tagPath } from "@/utils/paths";
 import ArrowUpRight from "@/components/shared/ArrowUpRight.astro";
 import { getReadTime } from "@/utils/readTime";
 
 type Props = {
-  post: CollectionEntry<"posts">;
+  post: PostEntry;
   featured?: boolean;
 };
 
@@ -57,7 +57,7 @@ const { post, featured } = Astro.props;
         ·
       </span>
       <span class="whitespace-nowrap text-xs text-text-secondary">
-        {getReadTime(post.body ?? "")}
+        {getReadTime(post.body)}
       </span>
       <ArrowUpRight class="ml-auto shrink-0 text-arrow transition-all duration-300 group-hover:translate-x-1" />
     </div>

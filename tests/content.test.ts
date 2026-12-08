@@ -36,6 +36,8 @@ describe("getReadTime", () => {
       getReadTime("字".repeat(350) + " " + Array(200).fill("word").join(" ")),
     ).toBe("2 min read");
     expect(getReadTime("")).toBe("1 min read");
+    // 正文可能没有 body：兜底只在 getReadTime 里做一次
+    expect(getReadTime(undefined)).toBe("1 min read");
     expect(getReadTime("短句")).toBe("1 min read");
   });
 

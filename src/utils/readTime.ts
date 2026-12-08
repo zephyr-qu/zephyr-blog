@@ -12,9 +12,13 @@ const CJK = /[\u3400-\u9fff\u3040-\u30ff\uac00-\ud7af]/g;
 const CJK_PER_MIN = 350;
 const WORDS_PER_MIN = 200;
 
-export function getReadTime(text: string): string {
+export function getReadTime(text?: string): string {
   // 去掉 HTML 标签与 Markdown 记号，但保留空白：英文要按词切分。
-  const plain = text.replace(/<[^>]*>/g, " ").replace(/[#*_~`[\]()>|]/g, " ");
+  // 正文可能没有 body（Astro 的类型是 string | undefined）：兜底只在这里做一次，
+  // 展示组件不用各自记得写 ?? ""。
+  const plain = (text ?? "")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/[#*_~`[\]()>|]/g, " ");
 
   const cjkCount = (plain.match(CJK) ?? []).length;
   const wordCount = plain

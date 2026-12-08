@@ -1,5 +1,3 @@
-import type { CollectionEntry } from "astro:content";
-
 import {
   SITE_AUTHOR,
   SITE_AUTHOR_URL,
@@ -11,7 +9,7 @@ import {
 } from "../data/config";
 import presentation from "../data/presentation";
 import { postPath } from "./paths";
-import { lastModified } from "./posts";
+import { lastModified, type PostEntry } from "./posts";
 
 /**
  * schema.org 结构化数据（JSON-LD）的构造器。
@@ -46,7 +44,7 @@ export function websiteSchema() {
 }
 
 /** 文章页：Article。dateModified 走 posts.lastModified。 */
-export function articleSchema(post: CollectionEntry<"posts">) {
+export function articleSchema(post: PostEntry) {
   const url = absolute(postPath(post.id));
   return {
     "@type": "Article",

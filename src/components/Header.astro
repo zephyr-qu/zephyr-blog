@@ -3,6 +3,13 @@ import presentation from "@/data/presentation";
 import { navSection, postsIndexPath, tagsIndexPath } from "@/utils/paths";
 
 const section = navSection(Astro.url.pathname);
+
+/** 加一个导航项 = 往这里加一个对象，不用再克隆三段 15 行的 <li>。 */
+const NAV = [
+  { section: "home", label: "Home", href: "/" },
+  { section: "posts", label: "Posts", href: postsIndexPath() },
+  { section: "tags", label: "Tags", href: tagsIndexPath() },
+] as const;
 ---
 
 <header class="page-frame z-40 flex flex-col items-start gap-2 md:flex-row md:items-center md:justify-between">
@@ -55,56 +62,27 @@ const section = navSection(Astro.url.pathname);
   <nav>
     {/* Safari 在 list-style: none 下会丢掉列表语义，这里 role="list" 是修正而非冗余 */}
     <ul role="list" class="flex flex-row items-center gap-2">
-      <li>
-        <a
-          href="/"
-          data-astro-prefetch
-          aria-current={section === "home" ? "page" : undefined}
-          class:list={[
-            "hover:text-text-primary",
-            {
-              "text-text-primary underline underline-offset-4":
-                section === "home",
-            },
-          ]}
-        >
-          Home
-        </a>
-      </li>
-      <li aria-hidden="true">/</li>
-      <li>
-        <a
-          href={postsIndexPath()}
-          data-astro-prefetch
-          aria-current={section === "posts" ? "page" : undefined}
-          class:list={[
-            "hover:text-text-primary",
-            {
-              "text-text-primary underline underline-offset-4":
-                section === "posts",
-            },
-          ]}
-        >
-          Posts
-        </a>
-      </li>
-      <li aria-hidden="true">/</li>
-      <li>
-        <a
-          href={tagsIndexPath()}
-          data-astro-prefetch
-          aria-current={section === "tags" ? "page" : undefined}
-          class:list={[
-            "hover:text-text-primary",
-            {
-              "text-text-primary underline underline-offset-4":
-                section === "tags",
-            },
-          ]}
-        >
-          Tags
-        </a>
-      </li>
+      {NAV.map((item, index) => (
+        <>
+          {index > 0 && <li aria-hidden="true">/</li>}
+          <li>
+            <a
+              href={item.href}
+              data-astro-prefetch
+              aria-current={section === item.section ? "page" : undefined}
+              class:list={[
+                "hover:text-text-primary",
+                {
+                  "text-text-primary underline underline-offset-4":
+                    section === item.section,
+                },
+              ]}
+            >
+              {item.label}
+            </a>
+          </li>
+        </>
+      ))}
     </ul>
   </nav>
 </header>

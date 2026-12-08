@@ -31,9 +31,7 @@ const { post } = Astro.props;
       <span aria-hidden="true" class="text-xs">
         ·
       </span>
-      <span class="whitespace-nowrap text-xs">
-        {getReadTime(post.body ?? "")}
-      </span>
+      <span class="whitespace-nowrap text-xs">{getReadTime(post.body)}</span>
 
       <ArrowUpRight class="shrink-0 text-arrow transition-all duration-300 group-hover:translate-x-1" />
     </div>

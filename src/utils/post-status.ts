@@ -1,15 +1,11 @@
 /**
  * 发布状态。
  *
- * 早先这里是两个布尔（isPublish + isDraft）表达一个状态，schema 挡不住
- * `isPublish: true, isDraft: true` 这种自相矛盾的组合，`new-post` 生成草稿时
- * 还得同时写两个字段。现在只有一份状态 + 发布时间：
- *
  * - draft：不构建，站上永远看不到
  * - published：构建，但 publishedAt 晚于构建时间时按定时发布处理（自动不上线）
  *
- * 定时发布不单独占一个状态：那是时间维度的事，再开一个枚举值等于把同一件事
- * 记在两个地方。
+ * 一条状态 + 一个时间就够了：定时发布是时间维度的事，再开一个枚举值等于把
+ * 同一件事记在两个地方。isPostVisible 是这条规则的唯一实现。
  */
 
 export const POST_STATUSES = ["draft", "published"] as const;

@@ -1,11 +1,11 @@
 ---
-import type { CollectionEntry } from "astro:content";
+import type { PostEntry } from "@/utils/posts";
 import formatDate from "@/utils/formatDate";
 import { getReadTime } from "@/utils/readTime";
 import { postPath } from "@/utils/paths";
 
 type Props = {
-  posts: CollectionEntry<"posts">[];
+  posts: PostEntry[];
 };
 
 const { posts } = Astro.props;
@@ -29,7 +29,7 @@ const { posts } = Astro.props;
               {formatDate(post.data.publishedAt)}
             </time>
             <span aria-hidden="true">·</span>
-            <span>{getReadTime(post.body ?? "")}</span>
+            <span>{getReadTime(post.body)}</span>
           </div>
         </a>
       ))}
