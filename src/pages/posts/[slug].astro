@@ -9,8 +9,8 @@ import { render } from "astro:content";
 import Layout from "@/layouts/Layout.astro";
 import formatDate from "@/utils/formatDate";
 import { getReadTime } from "@/utils/readTime";
-import TocDrawer from "@/components/TocDrawer.astro";
-import TocSidebar from "@/components/TocSidebar.astro";
+import TocDrawer from "@/components/toc/TocDrawer.astro";
+import TocSidebar from "@/components/toc/TocSidebar.astro";
 import RelatedPosts from "@/components/RelatedPosts.astro";
 
 export async function getStaticPaths() {

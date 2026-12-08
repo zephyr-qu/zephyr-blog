@@ -3,7 +3,7 @@ import { z } from "astro/zod";
 import { glob } from "astro/loaders";
 
 import { SITE_LANG } from "./data/config";
-import { POST_STATUSES } from "./utils/post-status";
+import { POST_STATUSES } from "./utils/postStatus";
 
 const posts = defineCollection({
   loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/posts" }),

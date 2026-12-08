@@ -4,7 +4,7 @@ import { join } from "node:path";
 import type { Element, Root } from "hast";
 import { describe, expect, it } from "vitest";
 
-import { rehypeImageOptimize } from "../src/utils/rehype-image";
+import { rehypeImageOptimize } from "./rehype-image";
 
 const img = (src: string): Element => ({
   type: "element",

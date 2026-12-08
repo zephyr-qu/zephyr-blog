@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { POST_STATUSES, isPostVisible } from "../src/utils/post-status";
+import { POST_STATUSES, isPostVisible } from "./postStatus";
 
 const post = (status: string, publishedAt: string) => ({
   data: {
