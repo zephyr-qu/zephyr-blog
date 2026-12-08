@@ -7,8 +7,8 @@
  * 漏改时报错。
  */
 
-/** 列表页每页文章数（列表首页与 /posts/page/N/ 共用）。 */
-export const POSTS_PER_PAGE = 3;
+/** 每页文章数。只有本模块切片时用得到，调用方只关心 getPostPage 的结果。 */
+const POSTS_PER_PAGE = 3;
 
 /** 分页只关心「是否置顶」，用最小结构接住 CollectionEntry<"posts">。 */
 type Pageable = { data: { isFeatured: boolean } };

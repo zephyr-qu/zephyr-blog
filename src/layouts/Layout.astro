@@ -17,11 +17,11 @@ import "@/styles/index.css";
 export type Props = {
   /** 页面种类：所有 SEO 决策由 utils/pageMeta 从这里推出。 */
   meta: PageMeta;
-  /** 页内竖向间距：主内容各块之间。默认 5rem（原 gap-20）。 */
-  gap?: string;
+  /** 页内竖向间距：default 5rem，compact 2rem。调用方不写 CSS 长度。 */
+  spacing?: "default" | "compact";
 };
 
-const { meta, gap = "5rem" } = Astro.props;
+const { meta, spacing = "default" } = Astro.props;
 const seo = resolvePageMeta(meta);
 ---
 
@@ -38,7 +38,13 @@ const seo = resolvePageMeta(meta);
     <Header />
     <BlurCircle position="top" color={theme.blur.top} />
     <BlurCircle position="bottom" color={theme.blur.bottom} />
-    <main class="page-frame page-column" style={`--page-gap:${gap}`}>
+    <main
+      class:list={[
+        "page-frame",
+        "page-column",
+        spacing === "compact" && "page-column--compact",
+      ]}
+    >
       <slot />
     </main>
     <!--

@@ -19,7 +19,7 @@ const linkAttrs = { [TOC.linkAttr]: "" };
         href={`#${h.slug}`}
         class={TOC.linkClass}
         {...linkAttrs}
-        data-text={h.text}
+        {...{ [TOC.textAttr]: h.text }}
       >
         {h.text}
       </a>

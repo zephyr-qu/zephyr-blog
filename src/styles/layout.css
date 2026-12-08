@@ -7,11 +7,14 @@
      两列会自动退回单列。fixed 覆盖层已移出页框，不受包含块影响。 */
   container: page / inline-size;
 }
-/* 页内竖向节奏：间距由 Layout 的 gap 属性写进 --page-gap */
+/* 页内竖向节奏：默认 5rem；紧凑版由 Layout 的 spacing 加修饰类收紧。 */
 .page-column {
   display: flex;
   flex-direction: column;
   gap: var(--page-gap, 5rem);
+}
+.page-column--compact {
+  --page-gap: 2rem;
 }
 
 /* ── 文章页两列：目录 + 正文作为一个整体居中 ──

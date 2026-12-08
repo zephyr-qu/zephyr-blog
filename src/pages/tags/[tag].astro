@@ -29,7 +29,10 @@ const { tag, posts } = Astro.props;
 const lang = primaryLang(posts);
 ---
 
-<Layout meta={{ kind: "tag", tag, count: posts.length, lang }} gap="2rem">
+<Layout
+  meta={{ kind: "tag", tag, count: posts.length, lang }}
+  spacing="compact"
+>
   <h1 class="font-heading text-2xl text-text-primary">
     Posts tagged{" "}
     <span class="rounded-md bg-surface-code px-2 py-0.5 text-base font-normal text-text-secondary">

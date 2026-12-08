@@ -12,7 +12,7 @@ const tags = collectTagCounts(posts);
 const lang = primaryLang(posts);
 ---
 
-<Layout meta={{ kind: "tags", count: tags.length, lang }} gap="2rem">
+<Layout meta={{ kind: "tags", count: tags.length, lang }} spacing="compact">
   <h1
     class="font-heading text-2xl text-text-primary"
     style="view-transition-name: page-heading"

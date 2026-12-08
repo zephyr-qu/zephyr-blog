@@ -11,6 +11,8 @@ export const TOC = {
   /** 目录链接：宽屏侧栏与窄屏抽屉共用同一批。 */
   linkAttr: "data-toc-link",
   drawerAttr: "data-toc-drawer",
+  /** 伪元素的刻度文字：toc.css 用 content: attr() 读取。 */
+  textAttr: "data-text",
   overlayAttr: "data-toc-overlay",
   openAttr: "data-toc-open",
   closeAttr: "data-toc-close",
